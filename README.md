@@ -1,0 +1,68 @@
+# Kingdom Come: Deliverance II Cheat Engine Table
+
+A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, for game version **1.5**. **Single player only.** No other mod is needed.
+
+![The table open in Cheat Engine](docs/images/2-table.png)
+
+> **Honest status:** tested on Linux (Proton) with the Epic version 1.5.6. **Not tested yet on Windows, Steam or GOG.** If you try it there, please [tell us](../../issues).
+
+## What you need
+
+1. Kingdom Come: Deliverance II, version 1.5
+2. Cheat Engine 7.x
+
+**Back up your saves first.** The game saves by itself, and changed money, items, XP and skills stay in the save.
+
+## How to use it, step by step
+
+**1.** Download [`KCD2-GameModHelper.CT`](KCD2-GameModHelper.CT) (open the file, then the download button at the top right).
+
+**2.** With the game running, open the file in Cheat Engine. It asks whether to run the Lua script: click **Yes**.
+
+**3.** Click the **computer icon** at the top left, choose **KingdomCome.exe** and click **Open**. If it asks to keep the list, click **Yes**.
+
+![KingdomCome.exe in the list of programs](docs/images/1-choose-game.png)
+
+**4.** Tick any cheat. The first time, the table asks to install its small game mod. Click **Yes**, then **restart the game once**.
+
+![The question before anything is installed](docs/images/3-install-question.png)
+
+**5.** Load a save, choose the game in Cheat Engine again and tick what you want. **Tick = on, untick = off.** Some entries ask for a number.
+
+![Skill points switched on: 527 free points](docs/images/4-skill-points.jpg)
+
+## All cheats
+
+| Group | On / off | Once |
+|---|---|---|
+| Player | God mode, infinite health, stamina, energy and nourishment, no injuries, no fall damage, zero weight, horse: infinite stamina and sprint | |
+| Inventory | Items do not wear out or spoil | Edit money, edit item amount |
+| Stats | Infinite stat XP, infinite skill and combat XP, multipliers for both, skill points, max reputation, reputation multiplier, zero noise, conspicuousness and visibility | |
+| Enemies | Empty enemy stamina, one-hit kills, damage multiplier | |
+| Game | Always win dice game, freeze daytime, time pass speed, game speed, movement speed, jump height | Save now, without Saviour Schnapps |
+| Challenge | More enemy damage, less own damage, more stamina consumption, more weight | |
+
+## Good to know
+
+- All cheats are off again after every game start.
+- **No injuries:** do not use it before the quest part where Henry must stop his bleeding at the start of the game. Without an injury you cannot bandage yourself, and the story stops there.
+- **Item amount** asks for a part of the item's name in the game's files, for example `lockpick` or `dried_marigold`. You need at least one of it.
+- Multipliers go in fixed steps. The nearest step is used.
+- Not tested yet: a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
+
+## Remove it
+
+1. Switch **skill points** off and save once. It is the only cheat that is kept inside a save.
+2. Delete the folder `Mods/game_mod_helper` in the game folder.
+
+## For IT professionals
+
+- [How it works](docs/HOW-IT-WORKS.md): design, files it writes, how to check it
+- [Test results](docs/TESTS.md): what was measured
+- [Report a security problem](SECURITY.md)
+
+## Who made this
+
+Made by Empition, mostly with the AI assistant Claude. Unofficial: not connected with Warhorse Studios, Deep Silver or Cheat Engine. For Cyberpunk 2077 there is [another table](https://github.com/Empition/cyberpunk-2077-cheat-table).
+
+[Licence](LICENSE): free to use, change and share. **Nobody may sell it.**

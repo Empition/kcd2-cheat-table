@@ -1,0 +1,23 @@
+# Test results
+
+Kingdom Come: Deliverance II 1.5.6 (Epic, GE-Proton 11-19, Cheat Engine 7.7.3.1 Linux trial), 28 Dec 2026, version 0.1.0.
+Measured in the running game with a separate test build that can answer questions. The published build differs only by missing that part.
+
+**Seen in play, on and off**
+- One-hit kills: an armoured guard kept 100 health after normal hits and died at the first hit with the cheat
+- God mode: 100 health in the fight; dead within seconds without it
+- Empty enemy stamina: 0 for the guard in the fight
+- No fall damage: 10 m fall, 100 -> 58 health without, 100 with. No injuries: bleeding and two injured legs gone
+- Zero weight: carried weight 11111 -> 0, the "overloaded" symbol goes and comes back
+- Jump height 4: 1.0 m -> 4.0 m. Movement speed x2: 1.9 -> 3.9 m/s
+- Skill points 40: 27 free points per skill, 527 in total; back to 5 to 13 when off
+- Horse stamina: set to 10, full again at the next check (without the cheat 98 of 149)
+- Money set to 5000 and 6000 groschen, items to 7, 50 and 1000: exact
+- Save now: a new save file was written
+
+**Only the game's own values read, on and off**
+- XP multipliers 5 and 10, "infinite" 10000, reputation, wear 0, noise, conspicuousness and visibility at the minimum, energy and nourishment 100, dice values 1, freeze time 0, time speed x10, game speed 1.5, weight +100 %
+
+**Installer:** tried in the real Cheat Engine with the mod folder removed. It asked first, the installed files were identical, and the cheats worked after one restart.
+
+**Not tested:** a real dice game, horse sprint while riding, freshness over time, XP gain in play, damage multiplier and challenge entries in a fight, Windows, Steam, GOG.

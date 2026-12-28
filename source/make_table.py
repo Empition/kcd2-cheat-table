@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Makes KCD2-GameModHelper.CT: builds the mod, then puts it into the table."""
+import subprocess,sys,os,re,xml.sax.saxutils as x
+H=os.path.dirname(os.path.abspath(__file__)); O=sys.argv[1]
+subprocess.check_call([sys.executable,H+'/build.py',O+'/game_mod_helper']+sys.argv[2:])
+man=open(O+'/game_mod_helper/mod.manifest').read(); pak=open(O+'/game_mod_helper/Data/game_mod_helper.pak','rb').read().hex()
+b='bool'
+G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),('inf_stamina','Infinite stamina'),('inf_energy','Infinite energy'),('inf_food','Infinite nourishment'),
+ ('no_injuries','No injuries (not before the quest part "stop the bleeding" is done)'),('no_fall','No fall damage'),('zero_weight','Zero weight'),('horse_stamina','Horse: infinite stamina'),('horse_sprint','Horse: infinite sprint')]),
+('Inventory',[('money!','Edit money (groschen), set to',1000),('item!','Edit item amount',100),('durability','Items do not wear out or spoil')]),
+('Stats',[('inf_stat_xp','Infinite stat XP (at the next XP you gain)'),('stat_xp_x','Stat XP multiplier',2,'1.5 to 100'),('inf_skill_xp','Infinite skill and combat XP (at the next XP you gain)'),('skill_xp_x','Skill and combat XP multiplier',2,'1.5 to 100'),
+ ('points','Skill points, total per skill (normal is 5 to 13)',20,'15, 20, 25, 30, 40, 50'),
+ ('max_rep','Max reputation (at the next gain)'),('rep_x','Reputation multiplier',2,'1.5 to 100'),('no_noise','Zero noise'),('no_consp','Zero conspicuousness'),('no_vis','Zero visibility')]),
+('Enemies',[('enemy_tired','Empty enemy stamina'),('one_hit','Super damage / one-hit kills'),('dmg_x','Damage multiplier',2,'1.5 to 100')]),
+('Game',[('save!','Save now, without Saviour Schnapps',None),('dice','Always win dice game (lucky throws)'),('freeze_time','Freeze daytime'),('time_speed','Time pass speed (1 = normal)',2,'0.1 to 100'),('game_speed','Game speed (1 = normal)',1.5,'0.1 to 5'),
+ ('speed_x','Movement speed (1 = normal)',1.5,'0.5 to 5'),('jump','Jump height (1 = normal)',2,'1 to 10')]),
+('Challenge',[('enemy_dmg','Increase enemy damage, %',50,'25 to 500'),('less_dmg','Decrease my damage, %',50,'10 to 90'),('more_stamina','Increase stamina consumption, %',50,'25 to 500'),('more_weight','Increase weight, %',50,'25 to 500')])]
+script=r'''
+-- Game Mod Helper table for Kingdom Come: Deliverance II. Single player only.
+-- Free for everyone, not to be sold. Windows and Linux.
+-- It does not change the game's memory or files. It adds a small mod folder and writes your choices to a file that the mod reads.
+gmh = {on = {}, jobs = {}, n = 0}
+local VERSION = "0.1.0"
+local MANIFEST, PAK
+function gmh.folder()
+  local pid = getOpenedProcessID()
+  if gmh.pid == pid and gmh.path then return gmh.path end
+  gmh.why = nil
+  gmh.pid, gmh.path, gmh.on, gmh.jobs = pid, nil, {}, {}
+  if not pid or pid == 0 then return nil end
+  if gmh.fresh == pid then gmh.why = "Restart the game first, then choose KingdomCome.exe again."; return nil end
+  local bases, windows = {}, getOperatingSystem() == 0       -- the game folder (the one with "Data" in it)
+  if windows then
+    for _, m in ipairs(enumModules(pid) or {}) do
+      if m.Name:lower() == "kingdomcome.exe" then bases[1] = m.PathToFile:gsub("\\", "/"):match("^(.*/)[^/]+/[^/]+/[^/]+$") end
+    end
+  else
+    for i, p in ipairs({"", "../../", "../"}) do bases[i] = "/proc/" .. pid .. "/cwd/" .. p end
+  end
+  for _, base in ipairs(bases) do
+    local f = io.open(base .. "Data/Scripts.pak", "rb")
+    if f then f:close(); return gmh.install(base .. "Mods/game_mod_helper/", windows) end
+  end
+  gmh.why = "This is not Kingdom Come: Deliverance II. Choose KingdomCome.exe."
+end
+local function put(name, text)
+  local f = io.open(name, "wb")
+  if not f then error("Could not write to " .. name) end
+  f:write(text); f:close()
+end
+-- adds our small mod to the game's Mods folder, only after you said yes
+function gmh.install(path, windows)
+  local f = io.open(path .. "mod.manifest", "rb")
+  local old = f and f:read("*a"):match("<version>([%d%.]+)</version>")
+  if f then f:close() end
+  if old ~= VERSION then
+    local ask = old and ("Replace our mod " .. old .. " by " .. VERSION .. "?") or "Install our small game mod now?"
+    if messageDialog("Game Mod Helper", ask .. "\n\nIt goes to:\n" .. path, mtConfirmation, mbYes, mbNo) ~= mrYes then
+      gmh.why = "Without the mod the cheats cannot work."; return nil
+    end
+    if windows then runCommand("cmd.exe", {"/c", "mkdir", ((path .. "Data"):gsub("/", "\\"))}) else os.execute('mkdir -p "' .. path .. 'Data"') end
+    put(path .. "mod.manifest", MANIFEST)
+    put(path .. "Data/game_mod_helper.pak", (PAK:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end)))
+    put(path .. "state.cfg", "gmh begin\ngmh end\n")
+    messageDialog("Game Mod Helper", "Done. Please restart the game once, then the cheats work.", mtInformation, mbOK)
+    gmh.fresh = getOpenedProcessID(); gmh.why = "Restart the game first, then choose KingdomCome.exe again."; return nil
+  end
+  gmh.path = path
+  return path
+end
+function gmh.write()
+  local path = gmh.folder()
+  if not path then error(gmh.why or "Choose KingdomCome.exe first (computer icon, top left).") end
+  gmh.count = (gmh.count or 0) + 1                         -- a new number each time: the mod ignores what was there at game start
+  local t = {"gmh begin " .. os.time() .. "_" .. gmh.count}
+  for k, v in pairs(gmh.on) do t[#t + 1] = "gmh set " .. k .. " " .. v end
+  for _, j in ipairs(gmh.jobs) do t[#t + 1] = j end
+  t[#t + 1] = "gmh end\n"
+  put(path .. "state.cfg", table.concat(t, "\n"))
+end
+function gmh.ask(title, default, low)
+  local a = inputQuery("Game Mod Helper", title, tostring(default))
+  a = a and tonumber((a:gsub(",", ".")))
+  if not a or a < (low or 1e-9) then error("nothing was changed") end
+  return a
+end
+function gmh.set(name, value) gmh.folder(); gmh.on[name] = value; gmh.write() end
+function gmh.off(name) if gmh.folder() then gmh.on[name] = nil; gmh.write() end end
+function gmh.once(name, value, rec, text)
+  gmh.folder(); gmh.n = gmh.n + 1
+  if #gmh.jobs > 4 then table.remove(gmh.jobs, 1) end
+  gmh.jobs[#gmh.jobs + 1] = string.format("gmh do %d_%d %s %d %s", os.time(), gmh.n, name, math.floor(value), text or "")
+  gmh.write()
+  if rec then local t = createTimer(nil, false); t.Interval = 700; t.OnTimer = function(s) s.destroy(); rec.Active = false end; t.Enabled = true end
+end
+function gmh.item(rec)
+  local name = inputQuery("Game Mod Helper", "Part of the item's name in the game's files, for example: dried_marigold", "")
+  name = name and name:lower():gsub("[^%w_]", "_")
+  if not name or name == "" then error("nothing was changed") end
+  gmh.once("item", gmh.ask("New amount", 100, 1), rec, name)
+end
+MANIFEST = [==[@M@]==]
+PAK = "@P@"
+'''.replace('@M@',man).replace('@P@',pak)
+n=0
+def entry(t,on,off):
+    global n; n+=1
+    return f'<CheatEntry><ID>{n}</ID><Description>{x.escape(chr(34)+t+chr(34))}</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>'+x.escape("{$lua}\nif syntaxcheck then return end\n[ENABLE]\n%s\n[DISABLE]\n%s\n"%(on,off))+'</AssemblerScript></CheatEntry>\n'
+out='';cnt=0
+for g,L in G:
+    inner=''
+    for e in L:
+        k,t=e[0],e[1].replace('"',"'"); cnt+=1
+        if k=='item!': inner+=entry(t,'gmh.item(memrec)','')
+        elif k.endswith('!'): inner+=entry(t,"gmh.once('%s', %s, memrec)"%(k[:-1],'1' if e[2] is None else "gmh.ask('%s', %s, 0)"%(t,e[2])),'')
+        elif len(e)==2: inner+=entry(t,f"gmh.set('{k}', 1)",f"gmh.off('{k}')")
+        else: inner+=entry(t,f"gmh.set('{k}', gmh.ask('{t}. Possible: {e[3]}', {e[2]}))",f"gmh.off('{k}')")
+    n+=1
+    out+=f'<CheatEntry><ID>{n}</ID><Description>"{g}"</Description><Options moHideChildren="0"/><GroupHeader>1</GroupHeader><CheatEntries>\n{inner}</CheatEntries></CheatEntry>\n'
+open(O+'/KCD2-GameModHelper.CT','w').write('<?xml version="1.0" encoding="utf-8"?>\n<CheatTable CheatEngineTableVersion="45">\n<CheatEntries>\n'+out+'</CheatEntries>\n<UserdefinedSymbols/>\n<LuaScript>'+x.escape(script)+'</LuaScript>\n</CheatTable>\n')
+open(O+'/script.lua','w').write(script); print(cnt,'entries')

@@ -1,0 +1,14 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - name: The game script is valid Lua
+        run: luac5.1 -p source/game_mod_helper.lua
+      - name: The table is made from exactly this source
+        run: python3 source/check_table.py

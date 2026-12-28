@@ -1,0 +1,61 @@
+import uuid,zipfile,sys,os
+NS=uuid.UUID('6b1c2f0e-4d52-4a55-9a0b-0f2d77a1c0de')
+plain={
+'god':'imm=1,upr=1,hlh=0,slh=0,hin=0,fdm=0,sco=0,wac=0,srg*100',
+'inf_health':'hlh=0,health+100/s','inf_stamina':'sco=0,wac=0,slh=0,sls=0,src=0,srg*100',
+'inf_energy':'exh=0','inf_food':'dig=0','no_injuries':'hin=0,lip+1','no_fall':'fdm=0',
+'zero_weight':'caw=0,eqw=0,cap+100000','durability':'wud=0,edm=0,itd=0',
+'no_noise':'noi=0,nbi=0,fsm=0','no_consp':'con=0','no_vis':'vib=-10,ors=-1',
+'dice':'dtf=1,dbf=1','one_hit':'wat*1000','max_rep':'grm*10000',
+'inf_stat_xp':'xst*10000,xag*10000,xvi*10000,xsp*10000','inf_skill_xp':'xcr*10000,xhw*10000,xma*10000,xsc*10000,xsu*10000,xsw*10000',
+'horse_stamina':'sco=0,src=0,srg*100','horse_sprint':'StaminaSprint*0',
+}
+M=[1.5,2,3,4,5,6,7,8,9,10,20,50,100]; P=[25,50,75,100,150,200,300,400,500]
+step={
+'stat_xp_x':(M,lambda v:f'xst*{v},xag*{v},xvi*{v},xsp*{v}'),'skill_xp_x':(M,lambda v:f'xcr*{v},xhw*{v},xma*{v},xsc*{v},xsu*{v},xsw*{v}'),
+'rep_x':(M,lambda v:f'grm*{v}'),'dmg_x':(M,lambda v:f'wat*{v},rat*{v}'),
+'speed_x':([0.5,1.25,1.5,1.75,2,2.5,3,4,5],lambda v:f'rms*{v}'),
+'enemy_dmg':(P,lambda v:f'hlh*{1+v/100}'),'less_dmg':([10,20,30,40,50,60,70,80,90],lambda v:f'wat*{round(1-v/100,2)}'),
+'more_stamina':(P,lambda v:f'sco*{1+v/100},wac*{1+v/100}'),'more_weight':(P,lambda v:f'caw*{1+v/100}'),
+}
+rows=[];lua=['GMH_BUFFS = {']
+def add(n,p):
+    g=str(uuid.uuid5(NS,n))
+    rows.append(f'\t\t<buff buff_class_id="1" buff_exclusivity_id="1" buff_id="{g}" buff_lifetime_id="0" buff_name="gmh_{n}" buff_params="{p}" duration="-1" icon_id="0" implementation="Cpp:Constant" is_persistent="false" />')
+    return g
+for n,p in plain.items(): lua.append(f'  {n} = "{add(n,p)}",')
+for n,(vs,f) in step.items():
+    lua.append(f'  {n} = {{ '+', '.join(f'{{{v}, "{add(n+"_"+str(v).replace(".","_"),f(v))}"}}' for v in vs)+' },')
+lua.append('}')
+# hidden perks that raise the number of perk points in every skill (the game's own rule values: 5 at level 6, 13 at the top level)
+PP=[15,20,25,30,40,50]; pr=[];po=[];pl=[]
+for v in PP:
+    g=str(uuid.uuid5(NS,f'perk_points_{v}'))
+    pr.append(f'\t\t<perk autolearnable="false" icon_id="star" perk_id="{g}" perk_name="gmh_points_{v}" perk_ui_name="ui_nm_gmh" visibility="0" />')
+    po+=[f'\t\t<perk_rpg_param_override perk_id="{g}" rpg_param_key="{k}" rpg_param_value="{v}" />' for k in ('MaxPerkPoints','MinPerkPoints')]
+    pl.append(f'{{{v}, "{g}"}}')
+lua.append('GMH_PERKS = { '+', '.join(pl)+' }')
+def table(tag,rows): return f'<?xml version="1.0" encoding="us-ascii"?>\n<database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="barbora" xsi:noNamespaceSchemaLocation="../database.xsd">\n\t<{tag} version="1">\n'+'\n'.join(rows)+f'\n\t</{tag}>\n</database>\n'
+xml='<?xml version="1.0" encoding="us-ascii"?>\n<database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="barbora" xsi:noNamespaceSchemaLocation="../database.xsd">\n\t<buffs version="1">\n'+'\n'.join(rows)+'\n\t</buffs>\n</database>\n'
+src=open(os.path.join(os.path.dirname(__file__),'game_mod_helper.lua')).read()
+for x in sys.argv[2:]: src+='\n'+open(x).read()
+out=sys.argv[1]; os.makedirs(out+'/Data',exist_ok=True)
+man='''<?xml version="1.0" encoding="utf-8"?>
+<kcd_mod>
+  <info>
+    <name>Game Mod Helper cheats</name>
+    <description>Cheats for single player, switched on and off from a Cheat Engine table.</description>
+    <author>Empition</author>
+    <version>0.1.0</version>
+    <created_on>28.12.2026</created_on>
+    <modid>game_mod_helper</modid>
+    <modifies_level>false</modifies_level>
+  </info>
+</kcd_mod>
+'''
+open(out+'/mod.manifest','w').write(man)
+with zipfile.ZipFile(out+'/Data/game_mod_helper.pak','w',zipfile.ZIP_DEFLATED) as z:
+    def w(n,t):
+        i=zipfile.ZipInfo(n,(2026,12,28,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; z.writestr(i,t)
+    w('Scripts/Mods/game_mod_helper.lua','\n'.join(lua)+'\n'+src); w('Libs/Tables/rpg/buff__game_mod_helper.xml',xml); w('Libs/Tables/rpg/perk__game_mod_helper.xml',table('perks',pr)); w('Libs/Tables/rpg/perk_rpg_param_override__game_mod_helper.xml',table('perk_rpg_param_overrides',po))
+print(len(rows),'buffs')
