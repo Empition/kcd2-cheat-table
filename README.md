@@ -63,6 +63,6 @@ A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, f
 
 ## Who made this
 
-Made by Empition, mostly with the AI assistant Claude. Unofficial: not connected with Warhorse Studios, Deep Silver or Cheat Engine. For Cyberpunk 2077 there is [another table](https://github.com/Empition/cyberpunk-2077-cheat-table).
+Made by Empition, mostly with the AI assistant Claude. Unofficial: not connected with Warhorse Studios, Deep Silver or Cheat Engine. Also on [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4298). For Cyberpunk 2077 there is [another table](https://github.com/Empition/cyberpunk-2077-cheat-table).
 
 [Licence](LICENSE): free to use, change and share. **Nobody may sell it.**
