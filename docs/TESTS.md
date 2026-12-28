@@ -21,3 +21,8 @@ Measured in the running game with a separate test build that can answer question
 **Installer:** tried in the real Cheat Engine with the mod folder removed. It asked first, the installed files were identical, and the cheats worked after one restart.
 
 **Not tested:** a real dice game, horse sprint while riding, freshness over time, XP gain in play, damage multiplier and challenge entries in a fight, Windows, Steam, GOG.
+
+## Version 0.1.1, 28 Dec 2026: free Cheat Engine for Linux
+Not repeated in the real game: the mod is unchanged, only the table was changed.
+With a stand-in for the game, in 1.3.1: install question (yes and cancel), number with a comma, cancel, text instead of a number, one-time entries, untick.
+Not tested again in the official Cheat Engine: it uses the same code as the Cyberpunk table, which was.
