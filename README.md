@@ -6,16 +6,6 @@ A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, f
 
 > **Honest status:** tested on Linux (Proton) with the Epic version 1.5.6. **Not tested yet on Windows, Steam or GOG.** If you try it there, please [tell us](../../issues).
 
-## Free Cheat Engine for Linux
-
-This program does not let tables write files, and our table has to write its choices to a file. So start it from a terminal like this:
-
-```
-CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper.CT
-```
-
-**Please note:** this switches off a protection. Scripts in *any* table you open in that window can then change files and run commands on your PC. Use it only for tables you trust, and start the program normally for everything else.
-
 ## What you need
 
 1. Kingdom Come: Deliverance II, version 1.5
@@ -40,6 +30,16 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 **5.** Load a save, choose the game in Cheat Engine again and tick what you want. **Tick = on, untick = off.** Some entries ask for a number.
 
 ![Skill points switched on: 527 free points](docs/images/4-skill-points.jpg)
+
+## Free Cheat Engine for Linux
+
+This program does not let tables write files, and our table has to write its choices to a file. So start it from a terminal like this:
+
+```
+CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper.CT
+```
+
+**Please note:** this switches off a protection. Scripts in *any* table you open in that window can then change files and run commands on your PC. Use it only for tables you trust, and start the program normally for everything else.
 
 ## All cheats
 
