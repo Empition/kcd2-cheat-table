@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Makes KCD2-GameModHelper.CT: builds the mod, then puts it into the table."""
 import subprocess,sys,os,re,xml.sax.saxutils as x
-H=os.path.dirname(os.path.abspath(__file__)); O=sys.argv[1]
+# make_table.py FOLDER            the published table
+# make_table.py FOLDER --test a   test version A: with smart.lua, the part that all our tables share
+H=os.path.dirname(os.path.abspath(__file__)); O=sys.argv[1]; test=''
+if '--test' in sys.argv: i=sys.argv.index('--test'); test=sys.argv[i+1]; del sys.argv[i:i+2]
 subprocess.check_call([sys.executable,H+'/build.py',O+'/game_mod_helper']+sys.argv[2:])
 man=open(O+'/game_mod_helper/mod.manifest').read(); pak=open(O+'/game_mod_helper/Data/game_mod_helper.pak','rb').read().hex()
 b='bool'
@@ -49,19 +52,31 @@ local function put(name, text)
   if not f then error("Could not write to " .. name) end
   f:write(text); f:close()
 end
+-- When Mods/mod_order.txt exists (Vortex makes one), the game loads only the mods that it names. Returns its new text when we are missing
+local function order(path)
+  local f = io.open((path:gsub("game_mod_helper/$", "mod_order.txt")), "rb")
+  if not f then return nil end
+  local text = f:read("*a"); f:close()
+  for line in text:gmatch("[^\r\n]+") do if line:match("^%s*(.-)%s*$") == "game_mod_helper" then return nil end end
+  if text ~= "" and not text:find("\n$") then text = text .. "\n" end
+  return text .. "game_mod_helper\n"
+end
 -- adds our small mod to the game's Mods folder, only after you said yes
 function gmh.install(path, windows)
   local f = io.open(path .. "mod.manifest", "rb")
   local old = f and f:read("*a"):match("<version>([%d%.]+)</version>")
   if f then f:close() end
-  if old ~= VERSION then
-    local ask = old and ("Replace our mod " .. old .. " by " .. VERSION .. "?") or "Install our small game mod now?"
+  local list = order(path)
+  if old ~= VERSION or list then
+    local ask = not old and "Install our small game mod now?" or old ~= VERSION and ("Replace our mod " .. old .. " by " .. VERSION .. "?")
+      or "The game does not load our mod, because it is missing in the list Mods/mod_order.txt. Add it now?"
     gmh.why = "Without the mod the cheats cannot work."
     gmh.question(ask .. "\n\nIt goes to:\n" .. path, function()
       if windows then runCommand("cmd.exe", {"/c", "mkdir", ((path .. "Data"):gsub("/", "\\"))}) else os.execute('mkdir -p "' .. path .. 'Data"') end
       put(path .. "mod.manifest", MANIFEST)
       put(path .. "Data/game_mod_helper.pak", (PAK:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end)))
       put(path .. "state.cfg", "gmh begin\ngmh end\n")
+      if list then put((path:gsub("game_mod_helper/$", "mod_order.txt")), list) end
       gmh.fresh = getOpenedProcessID(); gmh.why = "Restart the game first, then choose KingdomCome.exe again."
       return "Done. Please restart the game once, then the cheats work."
     end)
@@ -180,18 +195,19 @@ function gmh.item(rec)
   local title = "Part of the item's name in the game's files, for example: dried_marigold"
   local function amount(name)
     name = name and name:lower():gsub("[^%w_]", "_")
-    if not name or name == "" then gmh.untick(rec); error("Nothing was changed.") end
+    if not name or name == "" then gmh.untick(rec); if gmh.say then return end; error("Nothing was changed.") end
     gmh.ask("New amount of " .. name, 100, 1, rec, function(n) gmh.once("item", n, rec, name) end)
   end
   if not gmh.folder() then return gmh.stop() end
   if gmh.plain() then gmh.window(title, "", function(a) if a then amount(a) else gmh.untick(rec) end end) else amount(inputQuery("Game Mod Helper", title, "")) end
 end
-MANIFEST = [==[@M@]==]
+@SMART@MANIFEST = [==[@M@]==]
 PAK = "@P@"
-'''.replace('@M@',man).replace('@P@',pak)
+'''.replace('@SMART@',open(H+'/smart.lua').read() if test else '').replace('@M@',man).replace('@P@',pak)
 n=0
 def entry(t,on,off):
     global n; n+=1
+    if test: on="gmh.rec = gmh.line(memrec, [=[%s]=])\n%s"%(t,on)
     return f'<CheatEntry><ID>{n}</ID><Description>{x.escape(chr(34)+t+chr(34))}</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>'+x.escape("{$lua}\nif syntaxcheck then return end\n[ENABLE]\n%s\n[DISABLE]\n%s\n"%(on,off))+'</AssemblerScript></CheatEntry>\n'
 out='';cnt=0
 for g,L in G:
@@ -204,5 +220,5 @@ for g,L in G:
         else: inner+=entry(t,f"gmh.askset('{k}', '{t}. Possible: {e[3]}', {e[2]}, gmh.line(memrec, '{t}'))",f"gmh.off('{k}')")
     n+=1
     out+=f'<CheatEntry><ID>{n}</ID><Description>"{g}"</Description><Options moHideChildren="0"/><GroupHeader>1</GroupHeader><CheatEntries>\n{inner}</CheatEntries></CheatEntry>\n'
-open(O+'/KCD2-GameModHelper.CT','w').write('<?xml version="1.0" encoding="utf-8"?>\n<CheatTable CheatEngineTableVersion="45">\n<CheatEntries>\n'+out+'</CheatEntries>\n<UserdefinedSymbols/>\n<LuaScript>'+x.escape(script)+'</LuaScript>\n</CheatTable>\n')
+open(O+('/KCD2-TEST-%s.CT'%test.upper() if test else '/KCD2-GameModHelper.CT'),'w').write('<?xml version="1.0" encoding="utf-8"?>\n<CheatTable CheatEngineTableVersion="45">\n<CheatEntries>\n'+out+'</CheatEntries>\n<UserdefinedSymbols/>\n<LuaScript>'+x.escape(script)+'</LuaScript>\n</CheatTable>\n')
 open(O+'/script.lua','w').write(script); print(cnt,'entries')
