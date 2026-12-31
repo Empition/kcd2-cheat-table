@@ -22,7 +22,8 @@ G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),
 script=r'''
 -- Game Mod Helper table for Kingdom Come: Deliverance II. Single player only.
 -- Free for everyone, not to be sold. Windows and Linux.
--- It does not change the game's memory or files. It adds a small mod folder and writes your choices to a file that the mod reads.
+-- It changes no file of the game. It adds a small mod folder and writes your choices to a file that the mod reads.
+-- Only the two "Lent" entries change something in the game's memory: one counter each.
 gmh = {on = {}, jobs = {}, n = 0, first = "Choose KingdomCome.exe first (computer icon, top left)."}
 local VERSION = "0.1.0"
 local MANIFEST, PAK

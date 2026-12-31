@@ -31,3 +31,11 @@ Not tested again in the official Cheat Engine: it uses the same code as the Cybe
 - In the game (1.5.6, Epic, GE-Proton 11-19, Nobara 44) with an empty mod_order.txt: the log said "0 mods enabled" and no cheat worked. After "Yes" and a restart: "1 mods enabled", money 1000 and weight 0 in the inventory. This was tried with a test build of the table that has the same repair. Table 0.1.2 itself, 31 Dec, with the repaired list: money and weight 0 work in the game.
 - Without the game: a list with other mods and Windows line ends keeps its lines, ours is added at the end; a list that already names us is not touched.
 - Program used: Cheat Engine Extended 0.0.1. During the tests it was still called "Extended 1" (30 Dec) and "Extended 2" (31 Dec). After Extended 2 only the name, the version, the web addresses and the installer were changed.
+
+## Version 0.1.3, 31 Dec 2026: Lent
+In the game (1.5.6, Epic, GE-Proton 11-19, Nobara 44) with Cheat Engine Extended 0.0.2. The counters were read from outside 20 times a second.
+- Eating meat: off 37 -> 38; on 38 -> 39 -> 38 within 0.2 seconds, "Food eaten" goes on counting; off again 37 -> 38
+- Killing an animal: off 85 -> 86; on 85 -> 86 -> 85 within 0.2 seconds
+- Loading other saves with the meat entry on: 38 -> 1 -> 37, every save kept its own number
+- After these tests only comments in the table's script were changed.
+- Not tested: Windows, Steam, GOG, the official Cheat Engine, the achievement itself. If the game saves within the 0.2 seconds after a meal or a kill, the higher number can end up in the save.

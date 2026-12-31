@@ -2,7 +2,7 @@
 
 ## Design
 
-The table does not search or change the game's memory, and no file of the game is changed. It has two parts:
+The table changes no file of the game. Apart from the two "Lent" entries (see below) it does not touch the game's memory. It has two parts:
 
 1. **The table** (`KCD2-GameModHelper.CT`): Auto Assembler entries that only contain `{$lua}`. Ticking one writes a line to `state.cfg`.
 2. **A small mod** in the game's own `Mods` folder: a Lua script, a table of 116 buffs and 6 hidden perks. Once a second the script lets the game read `state.cfg` and switches the matching buffs on or off.
@@ -12,6 +12,8 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 `state.cfg` holds `gmh begin <number>`, `gmh set <name> <value>` for switches, `gmh do <number> <name> <value>` for things that happen once, and `gmh end`. The mod remembers the number that was there when the game started and ignores that content, so every start begins with all cheats off. The script knows a fixed list of names and does not run text as code. Because the game reads the file with its own `exec` command, other console commands in it would run too: anybody who can write to your game folder could use that, as with any mod.
 
 **Skill points** are hidden perks that override the game's rule values `MinPerkPoints` and `MaxPerkPoints` (normally 5 and 13 per skill). A perk is kept in a save, so the mod removes it when you switch the entry off and at every load. Buffs are marked as not persistent.
+
+**The two "Lent" entries** work without the mod, because the game offers scripts only a reset to 0 for these counters. The game keeps one list with all its statistics, each with its name. The table looks for the pointer to this list in the data section of `WHGame.dll`. It recognises the list by its structure and names, not by a fixed address. Then ten times a second it compares `MeatsConsumed` or `AnimalsKilled` with the value from the moment you ticked the entry, and writes that value back when the counter went up. When the time played jumps, a save was loaded, and the value from that save counts from then on. Source: [`source/hold.lua`](../source/hold.lua).
 
 ## Files and folders
 

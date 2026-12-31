@@ -1,6 +1,6 @@
 # Kingdom Come: Deliverance II Cheat Engine Table
 
-A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, for game version **1.5**. **Single player only.** No other mod is needed.
+A free table for [Cheat Engine](https://www.cheatengine.org/) with 39 entries, for game version **1.5**. **Single player only.** No other mod is needed.
 
 ![The table open in Cheat Engine](docs/images/2-table.png)
 
@@ -33,7 +33,7 @@ A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, f
 
 ## Cheat Engine for Linux
 
-Version 0.1.2 of this table was made and tested with [Cheat Engine Extended 0.0.1](https://github.com/Empition/cheat-engine-extended), our free edition of the program by wleeaf. It is easy to [install](https://github.com/Empition/cheat-engine-extended#install).
+Version 0.1.3 of this table was made and tested with [Cheat Engine Extended 0.0.2](https://github.com/Empition/cheat-engine-extended), our free edition of the program by wleeaf. It is easy to [install](https://github.com/Empition/cheat-engine-extended#install).
 
 This table has to write its choices to a file, and the program blocks that at first. So open it from the start menu with **Cheat Engine Extended (trusted tables)**.
 
@@ -55,12 +55,14 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 | Enemies | Empty enemy stamina, one-hit kills, damage multiplier | |
 | Game | Always win dice game, freeze daytime, time pass speed, game speed, movement speed, jump height | Save now, without Saviour Schnapps |
 | Challenge | More enemy damage, less own damage, more stamina consumption, more weight | |
+| Achievements | For "Lent": eating meat does not count, killing animals does not count | |
 
 ## Good to know
 
 - All cheats are off again after every game start.
 - **No injuries:** do not use it before the quest part where Henry must stop his bleeding at the start of the game. Without an injury you cannot bandage yourself, and the story stops there.
 - **Item amount** asks for a part of the item's name in the game's files, for example `lockpick` or `dried_marigold`. You need at least one of it.
+- **Lent** (finish the game without eating meat or killing animals): the game wants both counters at 0 at the end of the story. The two entries keep the counters as they are, they do **not** set them back to 0. So tick them **before** the first meat and the first kill, and after every game start. Your counters: Player > Statistics, *Meat eaten* (General) and *Animals killed* (Combat). That the achievement really comes at the end is not tested yet.
 - Multipliers go in fixed steps. The nearest step is used.
 - Not tested yet: a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
 
