@@ -17,7 +17,8 @@ G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),
 ('Enemies',[('enemy_tired','Empty enemy stamina'),('one_hit','Super damage / one-hit kills'),('dmg_x','Damage multiplier',2,'1.5 to 100')]),
 ('Game',[('save!','Save now, without Saviour Schnapps',None),('dice','Always win dice game (lucky throws)'),('freeze_time','Freeze daytime'),('time_speed','Time pass speed (1 = normal)',2,'0.1 to 100'),('game_speed','Game speed (1 = normal)',1.5,'0.1 to 5'),
  ('speed_x','Movement speed (1 = normal)',1.5,'0.5 to 5'),('jump','Jump height (1 = normal)',2,'1 to 10')]),
-('Challenge',[('enemy_dmg','Increase enemy damage, %',50,'25 to 500'),('less_dmg','Decrease my damage, %',50,'10 to 90'),('more_stamina','Increase stamina consumption, %',50,'25 to 500'),('more_weight','Increase weight, %',50,'25 to 500')])]
+('Challenge',[('enemy_dmg','Increase enemy damage, %',50,'25 to 500'),('less_dmg','Decrease my damage, %',50,'10 to 90'),('more_stamina','Increase stamina consumption, %',50,'25 to 500'),('more_weight','Increase weight, %',50,'25 to 500')]),
+('Achievements',[('MeatsConsumed=','Lent: eating meat does not count'),('AnimalsKilled=','Lent: killing animals does not count')])]
 script=r'''
 -- Game Mod Helper table for Kingdom Come: Deliverance II. Single player only.
 -- Free for everyone, not to be sold. Windows and Linux.
@@ -201,9 +202,9 @@ function gmh.item(rec)
   if not gmh.folder() then return gmh.stop() end
   if gmh.plain() then gmh.window(title, "", function(a) if a then amount(a) else gmh.untick(rec) end end) else amount(inputQuery("Game Mod Helper", title, "")) end
 end
-@SMART@MANIFEST = [==[@M@]==]
+@HOLD@@SMART@MANIFEST = [==[@M@]==]
 PAK = "@P@"
-'''.replace('@SMART@',open(H+'/smart.lua').read() if test else '').replace('@M@',man).replace('@P@',pak)
+'''.replace('@HOLD@',open(H+'/hold.lua').read()).replace('@SMART@',open(H+'/smart.lua').read() if test else '').replace('@M@',man).replace('@P@',pak)
 n=0
 def entry(t,on,off):
     global n; n+=1
@@ -215,6 +216,7 @@ for g,L in G:
     for e in L:
         k,t=e[0],e[1].replace('"',"'"); cnt+=1
         if k=='item!': inner+=entry(t,"gmh.item(gmh.line(memrec, '%s'))"%t,'')
+        elif k.endswith('='): inner+=entry(t,f"gmh.hold('{k[:-1]}', gmh.line(memrec, '{t}'))",f"gmh.letgo('{k[:-1]}')")
         elif k.endswith('!'): inner+=entry(t,("gmh.once('%s', 1, gmh.line(memrec, '%s'))"%(k[:-1],t) if e[2] is None else "gmh.askonce('%s', '%s', %s, gmh.line(memrec, '%s'))"%(k[:-1],t,e[2],t)),'')
         elif len(e)==2: inner+=entry(t,f"gmh.set('{k}', 1)",f"gmh.off('{k}')")
         else: inner+=entry(t,f"gmh.askset('{k}', '{t}. Possible: {e[3]}', {e[2]}, gmh.line(memrec, '{t}'))",f"gmh.off('{k}')")
