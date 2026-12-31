@@ -5,6 +5,7 @@
 - If you use Vortex, a new "deploy" can remove the line again. The table then asks again.
 
 The game mod inside is unchanged (still 0.1.0). Tested in Kingdom Come: Deliverance II 1.5.6 (Epic, Linux) with an empty list: repaired, then money and weight worked.
+Made and tested with [Cheat Engine Extended 0.0.1](https://github.com/Empition/cheat-engine-extended).
 
 ## 0.1.1 - 28 December 2026
 Now works in the free [Cheat Engine for Linux by wleeaf](https://github.com/wleeaf/cheat-engine-linux) (tested with 1.3.1) too.

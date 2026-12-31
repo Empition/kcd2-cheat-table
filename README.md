@@ -9,7 +9,7 @@ A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, f
 ## What you need
 
 1. Kingdom Come: Deliverance II, version 1.5
-2. Cheat Engine 7.x, or on Linux the free [Cheat Engine for Linux by wleeaf](https://github.com/wleeaf/cheat-engine-linux) ([how to start it](#free-cheat-engine-for-linux))
+2. Cheat Engine 7.x, or on Linux the free [Cheat Engine Extended](https://github.com/Empition/cheat-engine-extended) ([how to start it](#cheat-engine-for-linux))
 
 **Back up your saves first.** The game saves by itself, and changed money, items, XP and skills stay in the save.
 
@@ -31,15 +31,19 @@ A free table for [Cheat Engine](https://www.cheatengine.org/) with 37 entries, f
 
 ![Skill points switched on: 527 free points](docs/images/4-skill-points.jpg)
 
-## Free Cheat Engine for Linux
+## Cheat Engine for Linux
 
-This program does not let tables write files, and our table has to write its choices to a file. So start it from a terminal like this:
+Version 0.1.2 of this table was made and tested with [Cheat Engine Extended 0.0.1](https://github.com/Empition/cheat-engine-extended), our free edition of the program by wleeaf. It is easy to [install](https://github.com/Empition/cheat-engine-extended#install).
+
+This table has to write its choices to a file, and the program blocks that at first. So open it from the start menu with **Cheat Engine Extended (trusted tables)**.
+
+The original [Cheat Engine for Linux 1.3.1](https://github.com/wleeaf/cheat-engine-linux) works too. Start it from a terminal like this:
 
 ```
 CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper.CT
 ```
 
-**Please note:** this switches off a protection. Scripts in *any* table you open in that window can then change files and run commands on your PC. Use it only for tables you trust, and start the program normally for everything else.
+**Please note:** both ways switch off a protection. Scripts in *any* table you open in that window can then change files and run commands on your PC. Use it only for tables you trust, and start the program normally for everything else.
 
 ## All cheats
 

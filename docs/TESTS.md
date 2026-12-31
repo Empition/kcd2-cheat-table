@@ -30,3 +30,4 @@ Not tested again in the official Cheat Engine: it uses the same code as the Cybe
 ## Version 0.1.2, 30 and 31 Dec 2026: Mods/mod_order.txt
 - In the game (1.5.6, Epic, GE-Proton 11-19, Nobara 44) with an empty mod_order.txt: the log said "0 mods enabled" and no cheat worked. After "Yes" and a restart: "1 mods enabled", money 1000 and weight 0 in the inventory. This was tried with a test build of the table that has the same repair. Table 0.1.2 itself, 31 Dec, with the repaired list: money and weight 0 work in the game.
 - Without the game: a list with other mods and Windows line ends keeps its lines, ours is added at the end; a list that already names us is not touched.
+- Program used: Cheat Engine Extended 0.0.1. During the tests it was still called "Extended 1" (30 Dec) and "Extended 2" (31 Dec). After Extended 2 only the name, the version, the web addresses and the installer were changed.
