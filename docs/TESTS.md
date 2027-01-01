@@ -48,6 +48,8 @@ In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat 
 - Hardcore: own position on the map, compass with directions
 - Stolen items: 3 pieces became the player's, quest items stayed
 - Skills that exclude each other: all 308 skills of the test could be given to the character after the restart
+- Heavy crossbow: normally about 10 seconds to reload, with the entry it was loaded after holding the button for 2 seconds
+- Reticle with the crossbow: no dot with the entry off, a dot while aiming after the weapon was drawn again with the entry on
 - Only the game's rule values read, on and off: lockpicking, pickpocketing, perfect, faster and skipped smithing
 - Not possible: fast travel in hardcore mode (four ways tried), so there is no entry for it
 

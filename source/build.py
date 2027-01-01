@@ -17,7 +17,8 @@ step={
 'stat_xp_x':(M,lambda v:f'xst*{v},xag*{v},xvi*{v},xsp*{v}'),'skill_xp_x':(M,lambda v:f'xcr*{v},xhw*{v},xma*{v},xsc*{v},xsu*{v},xsw*{v}'),
 'rep_x':(M,lambda v:f'grm*{v}'),'dmg_x':(M,lambda v:f'wat*{v},rat*{v}'),
 'speed_x':([0.5,1.25,1.5,1.75,2,2.5,3,4,5],lambda v:f'rms*{v}'),
-'enemy_dmg':(P,lambda v:f'hlh*{1+v/100}'),'less_dmg':([10,20,30,40,50,60,70,80,90],lambda v:f'wat*{round(1-v/100,2)}'),
+'enemy_dmg':(P,lambda v:f'hlh*{1+v/100}'),'fast_reload':([5,7,10],lambda v:f'rls*{v}'),
+'less_dmg':([10,20,30,40,50,60,70,80,90],lambda v:f'wat*{round(1-v/100,2)}'),
 'more_stamina':(P,lambda v:f'sco*{1+v/100},wac*{1+v/100}'),'more_weight':(P,lambda v:f'caw*{1+v/100}'),
 }
 rows=[];lua=['GMH_BUFFS = {']

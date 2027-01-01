@@ -60,6 +60,7 @@ local STEP = { "stat_xp_x", "skill_xp_x", "rep_x", "dmg_x", "speed_x", "enemy_dm
 -- Settings of the game. want() collects what the entries need, settle() sets it and puts everything else back
 local old, need = {}, {}
 -- Most settings of the game are closed to scripts (it ignores the change), these are not
+-- (the game looks at the reticle setting when a weapon is drawn)
 local SETTINGS = { reticle = { wh_pl_ShowFireCursor = 1 } }
 local function settle()
   for name, value in pairs(need) do
@@ -99,6 +100,19 @@ function G.hidden(name, on)
     if on then player.soul:AddPerk(id) end
   end
   G.haveperk[name] = on
+end
+
+-- how much faster the crossbow in the hand is reloaded; nil = something else is in the hand
+local RELOAD = { light = 5, medium = 7, heavy = 10 }
+function G.crossbow(p)
+  for hand = 0, 1 do
+    local it = ItemManager.GetItem(p.human:GetItemInHand(hand))
+    local name = it and string.lower(ItemManager.GetItemName(it.class) or "")
+    if name and string.find(name, "crossbow") then
+      for kind, times in pairs(RELOAD) do if string.find(name, kind) then return times end end
+      return RELOAD.medium
+    end
+  end
 end
 
 -- nourishment and energy: never down, but free to go up
@@ -184,6 +198,8 @@ function G.apply()
   local w = G.want
   for _, n in ipairs(PLAIN) do if w[n] then hold(n, p, n) else drop(n) end end
   for _, n in ipairs(STEP) do if w[n] then hold(n, p, n, w[n]) else drop(n) end end
+  local reload = w.fast_reload and try("crossbow", G.crossbow, p)
+  if reload then hold("fast_reload", p, "fast_reload", reload) else drop("fast_reload") end
   if w.points ~= G.haspoints then try("points", G.points, w.points); G.haspoints = w.points end
   if w.inf_health or w.god then state(p, "health", 1000) end
   if w.inf_stamina then state(p, "stamina", 1000) end

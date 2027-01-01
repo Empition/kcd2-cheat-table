@@ -5,7 +5,7 @@
 The table changes no file of the game. Apart from the two "Lent" entries (see below) it does not touch the game's memory. It has two parts:
 
 1. **The table** (`KCD2-GameModHelper.CT`): Auto Assembler entries that only contain `{$lua}`. Ticking one writes a line to `state.cfg`.
-2. **A small mod** in the game's own `Mods` folder: a Lua script, a table of 123 buffs and hidden perks. Once a second the script lets the game read `state.cfg` and switches the matching buffs on or off.
+2. **A small mod** in the game's own `Mods` folder: a Lua script, a table of 126 buffs and hidden perks. Once a second the script lets the game read `state.cfg` and switches the matching buffs on or off.
 
 Most cheats are ordinary buffs, like the ones potions use. A game update breaks them only when the meaning of a value changes, not when an address moves.
 
@@ -14,6 +14,8 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 **Skill points** are hidden perks that override the game's rule values `MinPerkPoints` and `MaxPerkPoints` (normally 5 and 13 per skill). A perk is kept in a save, so the mod removes it when you switch the entry off and at every load. Buffs are marked as not persistent.
 
 **Lockpicking, pickpocketing and smithing** use hidden perks too. They override rule values such as `LockPickingToleranceBaseCoef` or `BlacksmithingMaxCompletionGainFactor` and are removed when you switch the entry off and at every load.
+
+**Crossbow:** a buff that raises the game's own reload speed (`rls`, also used by a perk of the game) 5, 7 or 10 times for light, medium and heavy crossbows. It is only active while a crossbow is in the hand.
 
 **Good effects:** the game does not tell a script which effects are active, but removing one returns how many there were. The mod goes through a fixed list of 188 good effects ([`source/good_effects.txt`](../source/good_effects.txt), made by `good_effects.py`), a few per second, and gives an active one back from the beginning. Injuries, poison and drunkenness are not in the list.
 
