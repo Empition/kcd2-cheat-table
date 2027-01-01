@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 - not published yet
+20 new entries since 0.1.2:
+- **All good effects last forever:** potions, perfume, bath house, food, beds and skills. And one entry (number pad 0) that removes the Nighthawk effect once.
+- **Energy and nourishment** that do not go down, but can go up.
+- **Inventory:** always clean, stolen items become yours. "Do not wear out" and "do not spoil" are two entries now.
+- **Easy lockpicking, easy pickpocketing, win speech checks, reticle always on.**
+- **Smithing:** perfect, faster (1 to 10 times), skip. Not during the smithing tutorial.
+- **Hardcore mode:** your own position on the map, compass with directions and far quests. Fast travel is not possible.
+- **Skills that exclude each other** can be learned together.
+- The two "Lent" entries from 0.1.3, which was never published on its own.
+
+**The game mod inside is new (0.2.0).** The table asks once if it may replace the old one. Then restart the game.
+Tested in Kingdom Come: Deliverance II 1.5.6 (Epic, hardcore mode, Linux). Made for [Cheat Engine Extended](https://github.com/Empition/cheat-engine-extended) 0.0.2 and 0.0.3. Not tested: Windows, Steam, GOG.
+
 ## 0.1.3 - 1 January 2027
 - **New group "Achievements" with two switches for "Lent"** (finish the game without eating meat or killing animals): *eating meat does not count* and *killing animals does not count*. While a switch is on, its counter stays as it is. It is never set back to 0. Asked for by llmoon on Nexus Mods, thank you.
 - These two are the only entries that change something in the game's memory. They do not need the game mod.

@@ -40,3 +40,15 @@ In the game (1.5.6, Epic, GE-Proton 11-19, Nobara 44) with Cheat Engine Extended
 - After these tests only comments in the table's script were changed.
 - The finished file again, 1 Jan 2027, both entries on: meat 38 -> 39 -> 38 and animals 85 -> 86 -> 85, each within 0.2 seconds
 - Not tested: Windows, Steam, GOG, the official Cheat Engine, the achievement itself. If the game saves within the 0.2 seconds after a meal or a kill, the higher number can end up in the save.
+
+## Version 0.2.0, 1 Jan 2027
+In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat Engine Extended 0.0.2. Values were read with a separate test build that can answer questions; the published build differs only by missing that part. Nothing was saved during the tests.
+- Good effects: 13 active ones were renewed, also those of another potion mod. Nighthawk removed once
+- Energy and nourishment: do not go down, can go up. Always clean. Wear 0. Speech values at 50
+- Hardcore: own position on the map, compass with directions
+- Stolen items: 3 pieces became the player's, quest items stayed
+- Skills that exclude each other: all 308 skills of the test could be given to the character after the restart
+- Only the game's rule values read, on and off: lockpicking, pickpocketing, perfect, faster and skipped smithing
+- Not possible: fast travel in hardcore mode (four ways tried), so there is no entry for it
+
+Without the game, with a stand-in, in Cheat Engine Extended 0.0.3 (test build): four cheats of this table with one shared hotkey go on and off together, also while the Cyberpunk table runs in a second tab.

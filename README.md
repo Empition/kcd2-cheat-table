@@ -1,6 +1,6 @@
 # Kingdom Come: Deliverance II Cheat Engine Table
 
-A free table for [Cheat Engine](https://www.cheatengine.org/) with 39 entries, for game version **1.5**. **Single player only.** No other mod is needed.
+A free table for [Cheat Engine](https://www.cheatengine.org/) with 57 entries, for game version **1.5**. **Single player only.** No other mod is needed.
 
 ![The table open in Cheat Engine](docs/images/2-table.png)
 
@@ -33,7 +33,7 @@ A free table for [Cheat Engine](https://www.cheatengine.org/) with 39 entries, f
 
 ## Cheat Engine for Linux
 
-Version 0.1.3 of this table was made and tested with [Cheat Engine Extended 0.0.2](https://github.com/Empition/cheat-engine-extended), our free edition of the program by wleeaf. It is easy to [install](https://github.com/Empition/cheat-engine-extended#install).
+Version 0.2.0 of this table was made and tested with [Cheat Engine Extended](https://github.com/Empition/cheat-engine-extended), our free edition of the program by wleeaf. It is easy to [install](https://github.com/Empition/cheat-engine-extended#install).
 
 This table has to write its choices to a file, and the program blocks that at first. So open it from the start menu with **Cheat Engine Extended (trusted tables)**.
 
@@ -49,8 +49,15 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 
 | Group | On / off | Once |
 |---|---|---|
-| Player | God mode, infinite health, stamina, energy and nourishment, no injuries, no fall damage, zero weight, horse: infinite stamina and sprint | |
-| Inventory | Items do not wear out or spoil | Edit money, edit item amount |
+| Player | God mode, infinite health, stamina, energy and nourishment, energy and nourishment that do not go down but can go up, no injuries, no fall damage, zero weight, horse: infinite stamina and sprint | |
+| Inventory | Items do not wear out, food does not spoil, always clean, stolen items become yours | Edit money, edit item amount |
+| Potions and good effects | All good effects last forever: potions, perfume, bath house, food, beds, skills | Remove the Nighthawk effect (key: number pad 0) |
+| Lockpicking and pickpocketing | Easy lockpicking, easy pickpocketing | |
+| Speech | Win speech checks | |
+| Smithing | Perfect smithing, faster smithing (1 to 10 times), skip smithing | |
+| Bow and crossbow | Reticle always on | |
+| Hardcore mode like normal mode | Your own position on the map, compass with directions and far quests | |
+| Skills | | Allow skills that exclude each other, or forbid them again |
 | Stats | Infinite stat XP, infinite skill and combat XP, multipliers for both, skill points, max reputation, reputation multiplier, zero noise, conspicuousness and visibility | |
 | Enemies | Empty enemy stamina, one-hit kills, damage multiplier | |
 | Game | Always win dice game, freeze daytime, time pass speed, game speed, movement speed, jump height | Save now, without Saviour Schnapps |
@@ -60,11 +67,17 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 ## Good to know
 
 - All cheats are off again after every game start.
+- **Good effects last forever:** an effect you have is renewed before it runs out. Side effects stay too. Nighthawk blinds you by day: press **number pad 0** to remove it once.
+- **Smithing:** do **not** use "faster" or "skip" during the smithing tutorial, the quest could get stuck.
+- **Stolen items:** they go to your horse, or to somebody near you, and back in the same moment. Quest items stay as they are.
+- **Skills that exclude each other:** this entry adds one more small file to our mod folder. It counts after a restart of the game. Skills you have learned stay in your save.
+- **Hardcore mode:** fast travel is not possible. We tried, the game does not send the fast travel points to the map.
+- **Several cheats with one key:** in [Cheat Engine Extended](https://github.com/Empition/cheat-engine-extended) 0.0.3 or newer, hold Ctrl and click them, right-click, "Set the same hotkey for all...".
 - **No injuries:** do not use it before the quest part where Henry must stop his bleeding at the start of the game. Without an injury you cannot bandage yourself, and the story stops there.
 - **Item amount** asks for a part of the item's name in the game's files, for example `lockpick` or `dried_marigold`. You need at least one of it.
 - **Lent** (finish the game without eating meat or killing animals): the game wants both counters at 0 at the end of the story. The two entries keep the counters as they are, they do **not** set them back to 0. So tick them **before** the first meat and the first kill, and after every game start. Your counters: Player > Statistics, *Meat eaten* (General) and *Animals killed* (Combat). That the achievement really comes at the end is not tested yet.
 - Multipliers go in fixed steps. The nearest step is used.
-- Not tested yet: a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
+- Not tested yet: the reticle while aiming, picking a lock, pickpocketing and smithing by hand, far quests on the compass, the number pad key, a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
 
 ## Remove it
 
