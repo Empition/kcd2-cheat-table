@@ -53,4 +53,4 @@ In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat 
 - Only the game's rule values read, on and off: lockpicking, pickpocketing, perfect, faster and skipped smithing
 - Not possible: fast travel in hardcore mode (four ways tried), so there is no entry for it
 
-Without the game, with a stand-in, in Cheat Engine Extended 0.0.3 (test build): four cheats of this table with one shared hotkey go on and off together, also while the Cyberpunk table runs in a second tab.
+Without the game, with a stand-in, in Cheat Engine Extended 0.0.3: 53 entries on and off one by one, what they write, and switching off again; the skills file; installing, updating, and a newer mod that an old table must not replace. Also: four cheats of this table with one shared hotkey go on and off together, also while the Cyberpunk table runs in a second tab.

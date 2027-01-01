@@ -481,11 +481,21 @@ local function order(path)
   if text ~= "" and not text:find("\n$") then text = text .. "\n" end
   return text .. "game_mod_helper\n"
 end
+-- is version a newer than version b?
+local function newer(a, b)
+  local x, y = a:gmatch("%d+"), b:gmatch("%d+")
+  for _ = 1, 4 do local m, n = tonumber(x() or 0), tonumber(y() or 0); if m ~= n then return m &gt; n end end
+  return false
+end
 -- adds our small mod to the game's Mods folder, only after you said yes
 function gmh.install(path, windows)
   local f = io.open(path .. "mod.manifest", "rb")
   local old = f and f:read("*a"):match("&lt;version&gt;([%d%.]+)&lt;/version&gt;")
   if f then f:close() end
+  if old and newer(old, VERSION) then   -- an old table never replaces a newer mod
+    gmh.why = "This table (" .. VERSION .. ") is older than our mod in the game (" .. old .. "). Please open the newest table:\ngithub.com/Empition/kcd2-cheat-table"
+    return nil
+  end
   local list = order(path)
   if old ~= VERSION or list then
     local ask = not old and "Install our small game mod now?" or old ~= VERSION and ("Replace our mod " .. old .. " by " .. VERSION .. "?")

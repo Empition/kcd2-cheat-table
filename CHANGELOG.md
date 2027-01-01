@@ -10,6 +10,7 @@
 - **Smithing:** perfect, faster (1 to 10 times), skip. Not during the smithing tutorial.
 - **Hardcore mode:** your own position on the map, compass with directions and far quests. Fast travel is not possible.
 - **Skills that exclude each other** can be learned together.
+- An old table no longer replaces a newer version of our game mod.
 - The two "Lent" entries from 0.1.3, which was never published on its own.
 
 **The game mod inside is new (0.2.0).** The table asks once if it may replace the old one. Then restart the game.
