@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.3 - 31 December 2026
+## 0.1.3 - 1 January 2027
 - **New group "Achievements" with two switches for "Lent"** (finish the game without eating meat or killing animals): *eating meat does not count* and *killing animals does not count*. While a switch is on, its counter stays as it is. It is never set back to 0. Asked for by llmoon on Nexus Mods, thank you.
 - These two are the only entries that change something in the game's memory. They do not need the game mod.
 

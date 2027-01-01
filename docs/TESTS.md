@@ -38,4 +38,5 @@ In the game (1.5.6, Epic, GE-Proton 11-19, Nobara 44) with Cheat Engine Extended
 - Killing an animal: off 85 -> 86; on 85 -> 86 -> 85 within 0.2 seconds
 - Loading other saves with the meat entry on: 38 -> 1 -> 37, every save kept its own number
 - After these tests only comments in the table's script were changed.
+- The finished file again, 1 Jan 2027, both entries on: meat 38 -> 39 -> 38 and animals 85 -> 86 -> 85, each within 0.2 seconds
 - Not tested: Windows, Steam, GOG, the official Cheat Engine, the achievement itself. If the game saves within the 0.2 seconds after a meal or a kill, the higher number can end up in the save.
