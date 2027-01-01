@@ -8,9 +8,17 @@ if '--test' in sys.argv: i=sys.argv.index('--test'); test=sys.argv[i+1]; del sys
 subprocess.check_call([sys.executable,H+'/build.py',O+'/game_mod_helper']+sys.argv[2:])
 man=open(O+'/game_mod_helper/mod.manifest').read(); pak=open(O+'/game_mod_helper/Data/game_mod_helper.pak','rb').read().hex()
 b='bool'
-G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),('inf_stamina','Infinite stamina'),('inf_energy','Infinite energy'),('inf_food','Infinite nourishment'),
+G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),('inf_stamina','Infinite stamina'),('inf_energy','Infinite energy'),('fix_energy','Fix energy (does not go down, can go up)'),
+ ('inf_food','Infinite nourishment'),('fix_food','Fix nourishment (does not go down, can go up)'),
  ('no_injuries','No injuries (not before the quest part "stop the bleeding" is done)'),('no_fall','No fall damage'),('zero_weight','Zero weight'),('horse_stamina','Horse: infinite stamina'),('horse_sprint','Horse: infinite sprint')]),
-('Inventory',[('money!','Edit money (groschen), set to',1000),('item!','Edit item amount',100),('durability','Items do not wear out or spoil')]),
+('Inventory',[('money!','Edit money (groschen), set to',1000),('item!','Edit item amount',100),('durability','Items do not wear out'),('no_spoil','Food does not spoil'),('no_dirt','Always clean'),('own_stolen','Stolen items become yours')]),
+('Potions and good effects',[('good','All good effects last forever (potions, perfume, bath house, food, beds, skills)'),('nighthawk!','Remove the Nighthawk effect once (key: number pad 0)',None)]),
+('Lockpicking and pickpocketing',[('easy_lock','Easy lockpicking'),('easy_pick','Easy pickpocketing')]),
+('Speech',[('speech','Win speech checks')]),
+('Smithing',[('smith_perfect','Perfect smithing'),('smith_fast','Faster smithing (NOT during the smithing tutorial)',3,'1 to 10'),('smith_skip','Skip smithing (NOT during the smithing tutorial)')]),
+('Bow and crossbow',[('reticle','Reticle always on')]),
+('Hardcore mode like normal mode',[('hc_map','Show your own position on the map'),('hc_travel','Fast travel'),('hc_compass','Compass with names, far towns and quests')]),
+('Skills',[('all_skills','Use skills that exclude each other together')]),
 ('Stats',[('inf_stat_xp','Infinite stat XP (at the next XP you gain)'),('stat_xp_x','Stat XP multiplier',2,'1.5 to 100'),('inf_skill_xp','Infinite skill and combat XP (at the next XP you gain)'),('skill_xp_x','Skill and combat XP multiplier',2,'1.5 to 100'),
  ('points','Skill points, total per skill (normal is 5 to 13)',20,'15, 20, 25, 30, 40, 50'),
  ('max_rep','Max reputation (at the next gain)'),('rep_x','Reputation multiplier',2,'1.5 to 100'),('no_noise','Zero noise'),('no_consp','Zero conspicuousness'),('no_vis','Zero visibility')]),
@@ -25,7 +33,7 @@ script=r'''
 -- It changes no file of the game. It adds a small mod folder and writes your choices to a file that the mod reads.
 -- Only the two "Lent" entries change something in the game's memory: one counter each.
 gmh = {on = {}, jobs = {}, n = 0, first = "Choose KingdomCome.exe first (computer icon, top left)."}
-local VERSION = "0.1.0"
+local VERSION = "0.2.0"
 local MANIFEST, PAK
 function gmh.folder()
   if gmh.asking then return nil end
@@ -207,10 +215,11 @@ end
 PAK = "@P@"
 '''.replace('@HOLD@',open(H+'/hold.lua').read()).replace('@SMART@',open(H+'/smart.lua').read() if test else '').replace('@M@',man).replace('@P@',pak)
 n=0
-def entry(t,on,off):
+KEYS={'nighthawk!':96}                                  # number pad 0
+def entry(t,on,off,key=None):
     global n; n+=1
     if test: on="gmh.rec = gmh.line(memrec, [=[%s]=])\n%s"%(t,on)
-    return f'<CheatEntry><ID>{n}</ID><Description>{x.escape(chr(34)+t+chr(34))}</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>'+x.escape("{$lua}\nif syntaxcheck then return end\n[ENABLE]\n%s\n[DISABLE]\n%s\n"%(on,off))+'</AssemblerScript></CheatEntry>\n'
+    return f'<CheatEntry><ID>{n}</ID><Description>{x.escape(chr(34)+t+chr(34))}</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>'+x.escape("{$lua}\nif syntaxcheck then return end\n[ENABLE]\n%s\n[DISABLE]\n%s\n"%(on,off))+'</AssemblerScript>'+(f'<Hotkeys><Hotkey><Action>Toggle Activation</Action><Keys><Key>{key}</Key></Keys><ID>0</ID></Hotkey></Hotkeys>' if key else '')+'</CheatEntry>\n'
 out='';cnt=0
 for g,L in G:
     inner=''
@@ -218,7 +227,7 @@ for g,L in G:
         k,t=e[0],e[1].replace('"',"'"); cnt+=1
         if k=='item!': inner+=entry(t,"gmh.item(gmh.line(memrec, '%s'))"%t,'')
         elif k.endswith('='): inner+=entry(t,f"gmh.hold('{k[:-1]}', gmh.line(memrec, '{t}'))",f"gmh.letgo('{k[:-1]}')")
-        elif k.endswith('!'): inner+=entry(t,("gmh.once('%s', 1, gmh.line(memrec, '%s'))"%(k[:-1],t) if e[2] is None else "gmh.askonce('%s', '%s', %s, gmh.line(memrec, '%s'))"%(k[:-1],t,e[2],t)),'')
+        elif k.endswith('!'): inner+=entry(t,("gmh.once('%s', 1, gmh.line(memrec, '%s'))"%(k[:-1],t) if e[2] is None else "gmh.askonce('%s', '%s', %s, gmh.line(memrec, '%s'))"%(k[:-1],t,e[2],t)),'',KEYS.get(k))
         elif len(e)==2: inner+=entry(t,f"gmh.set('{k}', 1)",f"gmh.off('{k}')")
         else: inner+=entry(t,f"gmh.askset('{k}', '{t}. Possible: {e[3]}', {e[2]}, gmh.line(memrec, '{t}'))",f"gmh.off('{k}')")
     n+=1

@@ -1,6 +1,6 @@
 -- Game Mod Helper: cheats for Kingdom Come: Deliverance II (single player)
 -- The Cheat Engine table writes state.cfg; this script lets the game read it once a second.
-GMH = { version = "0.1.0", want = {}, next = {}, active = {}, done = {}, gen = 0, tick = 0 }
+GMH = { version = "0.2.0", want = {}, next = {}, active = {}, done = {}, gen = 0, tick = 0, mem = {}, floor = {}, haveperk = {} }
 local G = GMH
 local FILE = "exec Mods/game_mod_helper/state.cfg"
 local MONEY = "5ef63059-322e-4e1b-abe8-926e100c770e"
@@ -54,18 +54,26 @@ end
 
 -- Entries that are only a buff: state name -> buff name
 local PLAIN = { "god", "inf_health", "inf_stamina", "inf_energy", "inf_food", "no_injuries", "no_fall", "zero_weight",
-  "durability", "no_noise", "no_consp", "no_vis", "dice", "one_hit", "inf_stat_xp", "inf_skill_xp", "max_rep" }
+  "durability", "no_spoil", "no_dirt", "speech", "easy_lock", "easy_pick", "fix_food", "fix_energy", "no_noise", "no_consp", "no_vis", "dice", "one_hit", "inf_stat_xp", "inf_skill_xp", "max_rep" }
 local STEP = { "stat_xp_x", "skill_xp_x", "rep_x", "dmg_x", "speed_x", "enemy_dmg", "less_dmg", "more_stamina", "more_weight" }
 
--- Game settings that are put back when the entry is switched off
-local CV = { jump = { "wh_actor_JumpHeight" }, game_speed = { "t_Scale" } }
-local old = {}
-local function cvar(key, name, value)
-  if old[key] == nil then old[key] = System.GetCVar(name) end
-  if tostring(System.GetCVar(name)) ~= tostring(value) then System.SetCVar(name, value) end
-end
-local function cvarback(key, name)
-  if old[key] ~= nil then System.SetCVar(name, old[key]); old[key] = nil end
+-- Settings of the game. want() collects what the entries need, settle() sets it and puts everything else back
+local old, need = {}, {}
+local SETTINGS = {
+  reticle = { wh_pl_ShowFireCursor = 1 },
+  easy_lock = { wh_pl_LockPickingLayoutDifficulty = 0, wh_pl_LockPickingShakeOverride = 0 },
+  smith_perfect = { wh_pl_BlacksmithQualityLossMultiplier = 0, wh_pl_BlacksmithWorkpieceCannotBreak = 1 },
+  smith_skip = { wh_pl_BlacksmithQualityLossMultiplier = 0, wh_pl_BlacksmithWorkpieceCannotBreak = 1, wh_pl_BlacksmithDisableHeatLoss = 1,
+    wh_pl_BlacksmithCompletionGainMultiplier = 1000 },
+  hc_travel = { wh_pl_FastTravelEnabled = 1 } }
+local function settle()
+  for name, value in pairs(need) do
+    if old[name] == nil then old[name] = System.GetCVar(name) end
+    if old[name] ~= nil and tonumber(System.GetCVar(name)) ~= tonumber(value) then System.SetCVar(name, value) end
+  end
+  for name, value in pairs(old) do
+    if need[name] == nil then System.SetCVar(name, value); old[name] = nil end
+  end
 end
 
 local function state(who, name, v) try("state " .. name, function() who.soul:SetState(name, v) end) end
@@ -87,6 +95,83 @@ function G.points(value)
   if best then p.soul:AddPerk(best[2]) end
 end
 
+-- hidden perks of ours that change one of the game's rule values
+function G.hidden(name, on)
+  on = on and true or false
+  if G.haveperk[name] == on then return end
+  for _, id in ipairs(GMH_RULES[name]) do
+    player.soul:RemovePerk(id)                           -- harmless when it is not there
+    if on then player.soul:AddPerk(id) end
+  end
+  G.haveperk[name] = on
+end
+
+-- nourishment and energy: never down, but free to go up
+function G.fixed(p, w)
+  for key, name in pairs({ fix_food = "hunger", fix_energy = "exhaust" }) do
+    if w[key] then
+      local v = p.soul:GetState(name)
+      if v then
+        if G.floor[name] and v < G.floor[name] - 0.01 then state(p, name, G.floor[name]) else G.floor[name] = v end
+      end
+    else G.floor[name] = nil end
+  end
+end
+
+-- Good effects last forever. An effect that ran out is given again; one that was taken away earlier (a cleansing potion, a stronger
+-- potion of the same kind) stays away. GMH_GOOD = { {guid, seconds, kind, 1 = counts in game time}, ... }
+function G.good(p, on)
+  if not on then G.mem = {}; return end
+  local real, world, present, kinds = System.GetCurrTime(), Calendar.GetWorldTime(), {}, {}
+  for i, e in ipairs(GMH_GOOD) do
+    if p.soul:HasBuffDebug(e[1]) then present[i] = true; kinds[e[3]] = i end
+  end
+  for kind, i in pairs(kinds) do
+    local m = G.mem[kind]
+    if not m or not present[m.i] then G.mem[kind] = { i = i, real = real, world = world } end
+  end
+  for kind, m in pairs(G.mem) do
+    if not kinds[kind] then
+      local e = GMH_GOOD[m.i]
+      local passed = e[4] and world - m.world or math.max(real - m.real, (world - m.world) / 15)
+      if passed >= e[2] * 0.9 then p.soul:AddBuff(e[1]); m.real, m.world = real, world else G.mem[kind] = nil end
+    end
+  end
+end
+
+function G.clean(p)
+  if G.tick % 3 ~= 0 then return end
+  p.actor:WashDirtAndBlood(1)
+  p.actor:WashItems(1)
+end
+
+-- Skills that exclude each other: whoever has one of a pair gets the other too. Ours are marked with a hidden perk, which is stored in
+-- the save, so that they can be taken away again later. GMH_PAIRS = { {first, second, mark for first, mark for second}, ... }
+function G.skills(p, on)
+  local s = p.soul
+  for _, q in ipairs(GMH_PAIRS) do
+    for k = 1, 2 do
+      local mine, other, mark = q[k], q[3 - k], q[k + 2]
+      if on and s:HasPerk(other, false) and not s:HasPerk(mine, false) then s:AddPerk(mine); s:AddPerk(mark)
+      elseif not on and s:HasPerk(mark, false) then s:RemovePerk(mine); s:RemovePerk(mark) end
+    end
+  end
+end
+
+-- hardcore mode: compass with names and far quests, and your own place on the map
+function G.compass(on)
+  if on then UIAction.CallFunction("hud", -1, "SetGameMode", 0)
+  elseif G.hascompass then UIAction.CallFunction("hud", -1, "SetGameMode", Game.GetGameMode()) end
+end
+function G.showme()
+  if not G.map or not hero() then return end
+  local at, look = player:GetWorldPos(), player:GetWorldDir()
+  UIAction.CallFunction("ApseMap", -1, "SetPlayer", at.x, at.y, math.deg(math.atan2(look.x, look.y)), "")
+  UIAction.CallFunction("ApseMap", -1, "CenterMapOnPlayer")
+end
+
+function G.own(p) end
+
 function G.apply()
   local p = hero()
   if not p then return end
@@ -107,12 +192,24 @@ function G.apply()
     end
   else drop("horse_stamina"); drop("horse_sprint") end
   if w.enemy_tired then try("enemies", near, 25, function(e) if e.soul:IsInCombatMode() then state(e, "stamina", 0) end end) end
-  for key, c in pairs(CV) do if w[key] then cvar(key, c[1], c[2] or w[key]) else cvarback(key, c[1]) end end
+  need = { wh_actor_JumpHeight = w.jump, t_Scale = w.game_speed, wh_pl_BlacksmithCompletionGainMultiplier = w.smith_fast }
+  for key, list in pairs(SETTINGS) do if w[key] then for name, value in pairs(list) do need[name] = value end end end
+  if w.hc_compass then need.wh_ui_CompassFarThresholdHC = System.GetCVar("wh_ui_CompassFarThreshold") end
+  try("settings", settle)
+  try("lock perk", G.hidden, "lock", w.easy_lock)
+  try("pick perk", G.hidden, "pick", w.easy_pick)
+  try("fixed values", G.fixed, p, w)
+  try("good effects", G.good, p, w.good)
+  if w.no_dirt then try("clean", G.clean, p) end
+  if w.own_stolen then try("stolen", G.own, p) end
+  if w.all_skills ~= G.hasskills then try("skills", G.skills, p, w.all_skills); G.hasskills = w.all_skills end
+  if w.hc_compass ~= G.hascompass then try("compass", G.compass, w.hc_compass); G.hascompass = w.hc_compass end
+  G.map = w.hc_map
   if w.freeze_time or w.time_speed then
-    if not old.ratio then old.ratio = Calendar.GetWorldTimeRatio() end
-    local r = w.freeze_time and 0 or old.ratio * w.time_speed
+    if not G.ratio then G.ratio = Calendar.GetWorldTimeRatio() end
+    local r = w.freeze_time and 0 or G.ratio * w.time_speed
     if Calendar.GetWorldTimeRatio() ~= r then Calendar.SetWorldTimeRatio(r) end
-  elseif old.ratio then Calendar.SetWorldTimeRatio(old.ratio); old.ratio = nil end
+  elseif G.ratio then Calendar.SetWorldTimeRatio(G.ratio); G.ratio = nil end
 end
 
 -- One-time actions ---------------------------------------------------------
@@ -126,6 +223,12 @@ function G.act.money(v)
 end
 
 -- saves the way sleeping does, no Saviour Schnapps needed
+function G.act.nighthawk()
+  for _, id in ipairs(GMH_NIGHT) do player.soul:RemoveAllBuffsByGuid(id) end
+  for kind, m in pairs(G.mem) do for _, id in ipairs(GMH_NIGHT) do if GMH_GOOD[m.i][1] == id then G.mem[kind] = nil; break end end end
+  return "ok"
+end
+
 function G.act.save() Game.SaveGameViaResting(); return "ok" end
 -- sets the amount of the stack in the inventory whose name fits best (names as in the game's files, for example herb_dried_marigold)
 function G.act.item(v, name)
@@ -175,12 +278,15 @@ function G.loop(gen)
   if hero() then System.ExecuteCommand(FILE) end
 end
 function G.start()
-  G.gen = G.gen + 1; G.active = {}; old = {}
+  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.hascompass = nil
+  G.hasskills = false      -- the same reason as the points: what is marked in the save is taken away when the entry is off
   G.haspoints = false   -- so the first round also removes a perk of ours that came with a save
   say("ready " .. G.version)
   G.loop(G.gen)
 end
 function G:onStart() G.start() end
 try("listener", function() UIAction.RegisterEventSystemListener(GMH, "System", "OnGameplayStarted", "onStart") end)
+function G:onMap() try("map", G.showme) end
+try("map listener", function() UIAction.RegisterElementListener(GMH, "ApseMap", -1, "OnUpdatingChanged", "onMap") end)
 say("loaded " .. G.version)
 System.ExecuteCommand(FILE)   -- see G.stale

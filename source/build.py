@@ -4,7 +4,9 @@ plain={
 'god':'imm=1,upr=1,hlh=0,slh=0,hin=0,fdm=0,sco=0,wac=0,srg*100',
 'inf_health':'hlh=0,health+100/s','inf_stamina':'sco=0,wac=0,slh=0,sls=0,src=0,srg*100',
 'inf_energy':'exh=0','inf_food':'dig=0','no_injuries':'hin=0,lip+1','no_fall':'fdm=0',
-'zero_weight':'caw=0,eqw=0,cap+100000','durability':'wud=0,edm=0,itd=0',
+'zero_weight':'caw=0,eqw=0,cap+100000','durability':'wud=0,edm=0','no_spoil':'itd=0','no_dirt':'cds=0,drt=0',
+'speech':'prs+30,imp+30,drd+30,crc+30,dmt+30,mgt+30','easy_lock':'lpb=0,lpn=0','easy_pick':'uva=1,uab*10',
+'fix_food':'dig=0','fix_energy':'exh=0',
 'no_noise':'noi=0,nbi=0,fsm=0','no_consp':'con=0','no_vis':'vib=-10,ors=-1',
 'dice':'dtf=1,dbf=1','one_hit':'wat*1000','max_rep':'grm*10000',
 'inf_stat_xp':'xst*10000,xag*10000,xvi*10000,xsp*10000','inf_skill_xp':'xcr*10000,xhw*10000,xma*10000,xsc*10000,xsu*10000,xsw*10000',
@@ -35,6 +37,33 @@ for v in PP:
     po+=[f'\t\t<perk_rpg_param_override perk_id="{g}" rpg_param_key="{k}" rpg_param_value="{v}" />' for k in ('MaxPerkPoints','MinPerkPoints')]
     pl.append(f'{{{v}, "{g}"}}')
 lua.append('GMH_PERKS = { '+', '.join(pl)+' }')
+def perk(n):
+    g=str(uuid.uuid5(NS,n)); pr.append(f'\t\t<perk autolearnable="false" icon_id="star" perk_id="{g}" perk_name="gmh_{n}" perk_ui_name="ui_nm_gmh" visibility="0" />'); return g
+# hidden perks that change rule values while an entry is on
+RULES={'lock':{'LockPickingToleranceBaseCoef':5,'ControllerLockPickingToleranceBaseCoef':5,'LockPickingAppropriateTolerance':0.5,'ControllerLockPickingAppropriateTolerance':0.5,
+ 'LockPickingCursorShakeRangeMax':0,'LockPickingCursorShakeRangeMin':0},
+ 'pick':{'PickpocketingMisstargetingTolerance':100000,'PickpocketingItemUncoverTimePerWeight':0.0001}}
+lua.append('GMH_RULES = {')
+for n,d in RULES.items():
+    g=perk('rules_'+n); lua.append(f'  {n} = {{ "{g}" }},')
+    po+=[f'\t\t<perk_rpg_param_override perk_id="{g}" rpg_param_key="{k}" rpg_param_value="{v}" />' for k,v in d.items()]
+lua.append('}')
+# skills that exclude each other in the game (table perk2perk_exclusivity), and a hidden mark for each side
+PAIRS='''5ebc0272-8ffe-4fc9-b6e7-34ea88d07d26 2b9f3c56-d5f4-49b0-a259-8a89a67c8f0d
+69d3ea69-8c0e-47fe-a2cb-d5ad856bf6a8 5488b9c9-f2dc-4475-81d9-6d7ef3c81773
+95eedb8a-64ba-4269-b5ce-a7e420a6febb 361a6a2c-ccd2-460c-be8d-a8bb9111fe2a
+9f7534a0-dd8d-49fc-8471-be4673b893a0 5315b6ae-74cd-4a37-b147-08df52e3c643
+ca293053-bcd4-49cc-9432-68d651b2b114 f9de0477-2f59-4eec-b522-fa943f542277
+dc580c15-f72c-431a-93cd-f1026cc8c21d 5ede4471-40c6-4af5-a4e8-71898bf64923
+e0e64fa4-2655-4375-a4a2-3cd07faa8644 1d2e4036-e1a0-4679-b472-f5b59e886a8e
+ed3244fe-e663-4a34-ab1f-15d13b825ec5 92f35342-63d7-4d11-80ea-6ab7f5a3c3bc'''
+lua.append('GMH_PAIRS = {')
+for i,l in enumerate(PAIRS.split('\n'),1):
+    a,b=l.split(); lua.append(f'  {{ "{a}", "{b}", "{perk(f"mark_{i}a")}", "{perk(f"mark_{i}b")}" }},')
+lua.append('}')
+good=[l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'good_effects.txt'))]
+lua.append('GMH_GOOD = {'); lua+=[f'  {{"{g}", {sec}, "{k}"'+(', 1' if w=='w' else '')+'},' for g,sec,k,w,*_ in good]; lua.append('}')
+lua.append('GMH_NIGHT = { '+', '.join(f'"{x[0]}"' for x in good if x[-1]=='night')+' }')
 def table(tag,rows): return f'<?xml version="1.0" encoding="us-ascii"?>\n<database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="barbora" xsi:noNamespaceSchemaLocation="../database.xsd">\n\t<{tag} version="1">\n'+'\n'.join(rows)+f'\n\t</{tag}>\n</database>\n'
 xml='<?xml version="1.0" encoding="us-ascii"?>\n<database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="barbora" xsi:noNamespaceSchemaLocation="../database.xsd">\n\t<buffs version="1">\n'+'\n'.join(rows)+'\n\t</buffs>\n</database>\n'
 src=open(os.path.join(os.path.dirname(__file__),'game_mod_helper.lua')).read()
@@ -46,7 +75,7 @@ man='''<?xml version="1.0" encoding="utf-8"?>
     <name>Game Mod Helper cheats</name>
     <description>Cheats for single player, switched on and off from a Cheat Engine table.</description>
     <author>Empition</author>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <created_on>28.12.2026</created_on>
     <modid>game_mod_helper</modid>
     <modifies_level>false</modifies_level>
@@ -56,6 +85,6 @@ man='''<?xml version="1.0" encoding="utf-8"?>
 open(out+'/mod.manifest','w').write(man)
 with zipfile.ZipFile(out+'/Data/game_mod_helper.pak','w',zipfile.ZIP_DEFLATED) as z:
     def w(n,t):
-        i=zipfile.ZipInfo(n,(2026,12,28,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; z.writestr(i,t)
+        i=zipfile.ZipInfo(n,(2027,1,1,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; z.writestr(i,t)
     w('Scripts/Mods/game_mod_helper.lua','\n'.join(lua)+'\n'+src); w('Libs/Tables/rpg/buff__game_mod_helper.xml',xml); w('Libs/Tables/rpg/perk__game_mod_helper.xml',table('perks',pr)); w('Libs/Tables/rpg/perk_rpg_param_override__game_mod_helper.xml',table('perk_rpg_param_overrides',po))
 print(len(rows),'buffs')
