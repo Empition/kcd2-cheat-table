@@ -54,11 +54,14 @@ In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat 
 - Heavy crossbow: normally about 10 seconds to reload, with the entry it was loaded after holding the button for 2 seconds
 - Reticle with empty hands: no dot while the entry is on, people and doors still show their text; crossbow drawn: dot there; put away: gone again. Not seen in the game: sword, fists in a fight
 - Reticle with the crossbow: no dot with the entry off, a dot while aiming after the weapon was drawn again with the entry on
-- Easy lockpicking: a chest with a hard lock (0.79) opened by holding the key, no minigame
-- Easy pickpocketing: 60 seconds after holding the key for 1.2 seconds, everything visible, 4 of 4 people when the pouch was aimed at. Without the entry: 23 seconds after 4 seconds. Aimed next to the pouch: caught
-- Stolen items: 7 things out of a locked chest, among them a worn sword of grade II and one of grade I: red mark gone, same grade and condition. 3 quest things stayed. In a bag with 7,300 things
+- Easy lockpicking, also right after loading a save: chests with a hard (0.79) and the hardest lock (1.0) and a door (0.6) opened by holding the key, no minigame
+- Easy pickpocketing: 60 seconds after holding the key for 1.2 seconds, everything visible, 5 of 5 people when the pouch was aimed at, one bag taken unnoticed. Without the entry: 23 seconds after 4 seconds. Aimed next to the pouch: caught
+- Stolen items, two chests: about 50 things, among them bows and crossbows of grade II and III and a worn sword of grade II: red mark gone, same grade, condition and number. 2 quest things stayed. In a bag with 7,300 things
+- Crossbows: light, medium and heavy are loaded after holding the button for 2 seconds
 - Zero conspicuousness, noise and visibility: the three values in the inventory show 0
 - Only the game's rule values read, on and off: perfect, faster and skipped smithing
 - Not possible: fast travel in hardcore mode (four ways tried), so there is no entry for it
+
+The finished file in the game, 2 Jan 2027: 36 switches ticked by hand in Cheat Engine Extended 0.0.3, all on at the same time, no error; movement speed with its question; map position and compass seen.
 
 Without the game, with a stand-in, in Cheat Engine Extended 0.0.3: 53 entries on and off one by one, what they write, and switching off again; the skills file; installing, updating, and a newer mod that an old table must not replace. Also: four cheats of this table with one shared hotkey go on and off together, also while the Cyberpunk table runs in a second tab.
