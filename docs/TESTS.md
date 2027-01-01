@@ -47,6 +47,7 @@ In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat 
 - Energy and nourishment: do not go down, can go up. Always clean. Wear 0. Speech values at 50
 - Hardcore: own position on the map, compass with directions
 - Stolen items: 3 pieces became the player's, quest items stayed
+- Poached goods (no owner, red hand in the inventory): 12 meat, 2 kidneys and 2 skins became the player's, same number and freshness, red hand gone; 3 other things without the right owner stayed. Tested with the finished file. After this change, goods stolen from a person were not tested again
 - Skills that exclude each other: all 308 skills of the test could be given to the character after the restart
 - All switches one after the other, on and off, by script: 37 buffs were really there while on and gone when off; 12 rule values and settings changed and came back; money, item amount, energy, nourishment, stamina, health and the Nighthawk removal gave the expected values
 - Faster smithing x5 together with the mod "Easy Smithing" (0.2 per stroke): 1.0, so finished with one stroke
