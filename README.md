@@ -55,7 +55,7 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 | Lockpicking and pickpocketing | Easy lockpicking, easy pickpocketing | |
 | Speech | Win speech checks | |
 | Smithing | Perfect smithing, faster smithing (1 to 10 times), skip smithing | |
-| Bow and crossbow | Crossbow: reload in 1 to 2 seconds, reticle always on | |
+| Bow and crossbow | Crossbow: reload in 1 to 2 seconds, reticle for weapons, none with empty hands | |
 | Hardcore mode like normal mode | Your own position on the map, compass with directions and far quests | |
 | Skills | | Allow skills that exclude each other, or forbid them again |
 | Stats | Infinite stat XP, infinite skill and combat XP, multipliers for both, skill points, max reputation, reputation multiplier, zero noise, conspicuousness and visibility | |
@@ -68,7 +68,7 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 
 - All cheats are off again after every game start.
 - **Good effects last forever:** an effect you have is renewed before it runs out. Side effects stay too. Nighthawk blinds you by day: press **number pad 0** to remove it once.
-- **Crossbow:** hold the right mouse button to reload, as usual. Only crossbows get faster, not bows and hand guns. The **reticle** appears the next time you draw the weapon.
+- **Crossbow:** hold the right mouse button to reload, as usual. Only crossbows get faster, not bows and hand guns. The **reticle** appears the next time you draw the weapon. With empty hands the dot in the middle of the screen is hidden while the entry is on.
 - **Smithing:** do **not** use "faster" or "skip" during the smithing tutorial, the quest could get stuck.
 - **Stolen items:** they go to your horse, or to somebody near you, and back in the same moment. Quest items stay as they are.
 - **Skills that exclude each other:** this entry adds one more small file to our mod folder. It counts after a restart of the game. Skills you have learned stay in your save.

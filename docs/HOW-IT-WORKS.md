@@ -19,6 +19,8 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 
 **Crossbow:** a buff that raises the game's own reload speed (`rls`, also used by a perk of the game) 5, 7 or 10 times for light, medium and heavy crossbows. It is only active while a crossbow is in the hand.
 
+**Reticle:** two settings of the game, `wh_pl_ShowFireCursor` for bows, crossbows and hand guns, and `wh_ui_ShowNormalCursor` (the dot), which is off while no weapon is in the hand. Your own setting is put back when you switch the entry off, open the menu or leave the game.
+
 **Good effects:** the game does not tell a script which effects are active, but removing one returns how many there were. The mod goes through a fixed list of 188 good effects ([`source/good_effects.txt`](../source/good_effects.txt), made by `good_effects.py`), a few per second, and gives an active one back from the beginning. Injuries, poison and drunkenness are not in the list.
 
 **Stolen items:** the game has no function for it, but moving things can give them to the owner of the new bag. So they go to your horse (or to somebody near you) and back.

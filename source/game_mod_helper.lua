@@ -72,6 +72,23 @@ local function settle()
   end
 end
 
+-- Reticle only for weapons: the game's own dot ("Show cursor dot" in its settings) is off while no weapon is in the hand. Four times a second,
+-- so that it is there when you have drawn. The player's own setting comes back with the menu, because the game saves its settings there.
+local DOT, mydot = "wh_ui_ShowNormalCursor", nil
+local function armed(p)
+  if not p.human:IsWeaponDrawn() then return false end          -- fists count as drawn in a fight, so look for an item too
+  return (ItemManager.GetItem(p.human:GetItemInHand(0)) or ItemManager.GetItem(p.human:GetItemInHand(1))) ~= nil
+end
+function G.showdot() if mydot ~= nil then System.SetCVar(DOT, mydot); mydot = nil end end
+function G.dot(gen)
+  if gen ~= G.dotgen then return end
+  local p = hero()
+  if not (G.want.reticle and p) then G.dotgen = nil; G.showdot(); return end
+  if try("weapon", armed, p) then G.showdot()
+  elseif mydot == nil then mydot = System.GetCVar(DOT); System.SetCVar(DOT, 0) end
+  Script.SetTimer(250, function() G.dot(gen) end)
+end
+
 local function state(who, name, v) try("state " .. name, function() who.soul:SetState(name, v) end) end
 
 local function near(radius, f)
@@ -230,6 +247,7 @@ function G.apply()
   need = { wh_actor_JumpHeight = w.jump, t_Scale = w.game_speed }
   for key, list in pairs(SETTINGS) do if w[key] then for name, value in pairs(list) do need[name] = value end end end
   try("settings", settle)
+  if w.reticle and not G.dotgen then G.dotgen = {}; G.dot(G.dotgen) elseif not w.reticle then G.dotgen = nil; try("dot", G.showdot) end
   try("lock perk", G.hidden, "lock", w.easy_lock)
   try("pick perk", G.hidden, "pick", w.easy_pick)
   try("smithing", G.hidden, "smith_perfect", w.smith_perfect or w.smith_skip)
@@ -316,13 +334,16 @@ function G.loop(gen)
   if hero() then System.ExecuteCommand(FILE) end
 end
 function G.start()
-  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.stroke = nil; G.hascompass = nil
+  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.stroke = nil; G.showdot(); G.dotgen = nil; G.hascompass = nil
   G.haspoints = false   -- so the first round also removes a perk of ours that came with a save
   say("ready " .. G.version)
   G.loop(G.gen)
 end
 function G:onStart() G.start() end
+function G:onMenu() G.showdot() end
 try("listener", function() UIAction.RegisterEventSystemListener(GMH, "System", "OnGameplayStarted", "onStart") end)
+try("end listener", function() UIAction.RegisterEventSystemListener(GMH, "System", "OnGameplayEnded", "onMenu") end)
+try("menu listener", function() UIAction.RegisterElementListener(GMH, "Menu", -1, "OnUpdatingChanged", "onMenu") end)
 function G:onMap() try("map", G.showme) end
 try("map listener", function() UIAction.RegisterElementListener(GMH, "ApseMap", -1, "OnUpdatingChanged", "onMap") end)
 say("loaded " .. G.version)
