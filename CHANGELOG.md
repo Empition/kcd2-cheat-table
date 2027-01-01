@@ -4,8 +4,10 @@
 21 new entries since 0.1.2:
 - **All good effects last forever:** potions, perfume, bath house, food, beds and skills. And one entry (number pad 0) that removes the Nighthawk effect once.
 - **Energy and nourishment** that do not go down, but can go up.
-- **Inventory:** always clean, stolen and poached items become yours. "Do not wear out" and "do not spoil" are two entries now.
-- **Easy lockpicking, easy pickpocketing, win speech checks, reticle for weapons** (and no dot with empty hands).
+- **Inventory:** always clean, stolen and poached items become yours, with the same number, grade and condition. "Do not wear out" and "do not spoil" are two entries now.
+- **Easy lockpicking:** locks open by holding the key, without the minigame. **Easy pickpocketing:** 60 seconds at once, everything visible.
+- **Zero conspicuousness, noise and visibility** now really reach the lowest value. Before, 0 was the middle of the scale for conspicuousness.
+- **Win speech checks, reticle for weapons** (and no dot with empty hands).
 - **Crossbow: reload in 1 to 2 seconds** (a heavy one normally takes about 10).
 - **Smithing:** perfect, faster (1 to 10 times), skip. Not during the smithing tutorial.
 - **Hardcore mode:** your own position on the map, compass with directions and far quests. Fast travel is not possible.

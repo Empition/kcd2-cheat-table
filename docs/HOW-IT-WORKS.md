@@ -13,7 +13,7 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 
 **Skill points** are hidden perks that override the game's rule values `MinPerkPoints` and `MaxPerkPoints` (normally 5 and 13 per skill). A perk is kept in a save, so the mod removes it when you switch the entry off and at every load. Buffs are marked as not persistent.
 
-**Lockpicking, pickpocketing and smithing** use hidden perks too. They override rule values such as `LockPickingToleranceBaseCoef` or `BlacksmithingMaxCompletionGainFactor` and are removed when you switch the entry off and at every load.
+**Lockpicking, pickpocketing and smithing** use hidden perks too. They override rule values such as `PickpocketingMinChargeTime` or `BlacksmithingMaxCompletionGainFactor` and are removed when you switch the entry off and at every load.
 
 **Faster smithing** first reads what one stroke gives in your game (0.02, or more with another smithing mod) and multiplies that.
 
@@ -23,7 +23,9 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 
 **Good effects:** the game does not tell a script which effects are active, but removing one returns how many there were. The mod goes through a fixed list of 188 good effects ([`source/good_effects.txt`](../source/good_effects.txt), made by `good_effects.py`), a few per second, and gives an active one back from the beginning. Injuries, poison and drunkenness are not in the list.
 
-**Stolen items:** the game has no function for it, but moving things can give them to the owner of the new bag. So they go to your horse (or to somebody near you) and back. Poached goods have no owner at all and keep it that way when moved. So exactly that piece is removed and created again with the same number and condition. This counts only for the 16 kinds that the game tags as "poached", because some quest items have no owner either.
+**Easy lockpicking** raises the value `lio` (the hardest lock that opens without the minigame). The skill Master Thief sets it to 0.4, locks go from 0 to 1, and our value is 2. Two effects that set the same value: one of them wins, and not always the newer one. So the mod reads the value back every second and adds ours again until it counts. Locks with a difficulty above 2 are made to stay shut and do.
+
+**Stolen items:** the game has no function for it. It keeps the mark of the theft on that very piece, also when it is moved to somebody else and back. So the piece is removed and created again with the same number and condition. Since a game update the condition of weapons and armour also holds the grade (up to 0.1, 0.3, 0.6 and 1.0), and a created piece never gets more than 0.6. So a masterwork stays as it is. Also left alone: quest items ([`source/quest_items.txt`](../source/quest_items.txt), all items with `IsQuestItem` in the game's table), keys, and things without an owner, except the kinds that the game tags as "poached" or "harvester". The bag is looked through when the number of things in it changes, and every 5 seconds.
 
 **Skills that exclude each other:** one extra file, `Data/game_mod_helper_skills.pak`, with an empty version of the game's table `perk2perk_exclusivity`. It is written only when you choose the entry and deleted when you choose "Forbid them again".
 

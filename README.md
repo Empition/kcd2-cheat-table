@@ -70,7 +70,9 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 - **Good effects last forever:** an effect you have is renewed before it runs out. Side effects stay too. Nighthawk blinds you by day: press **number pad 0** to remove it once.
 - **Crossbow:** hold the right mouse button to reload, as usual. Only crossbows get faster, not bows and hand guns. The **reticle** appears the next time you draw the weapon. With empty hands the dot in the middle of the screen is hidden while the entry is on.
 - **Smithing:** do **not** use "faster" or "skip" during the smithing tutorial, the quest could get stuck.
-- **Stolen items:** they go to your horse, or to somebody near you, and back in the same moment. Quest items stay as they are. Meat and hides from **poaching** (red hand) become yours too, with the same number and freshness.
+- **Easy lockpicking:** hold the key on a locked chest or door, and it opens without the minigame, also medium, hard and very hard locks. A few story doors that are meant to stay shut stay shut. Opening is silent, but taking things out is still a theft if somebody sees it.
+- **Easy pickpocketing:** the whole time is there at once (60 seconds, normally up to 30 and only after holding the key for several seconds), everything in the pocket is visible from the start, and things are taken without delay. Aim at the pouch. If you miss it, you can still be caught.
+- **Stolen items:** about a second after you close the inventory, the red hand is gone. The piece is exchanged for the same one that is yours: same number, grade and condition. Meat and hides from **poaching** too. Left alone: quest items, keys, and masterworks (the best grade), because a new piece never gets that grade. A stolen piece that you wear goes into the bag, so put it on again.
 - **Skills that exclude each other:** this entry adds one more small file to our mod folder. It counts after a restart of the game. Skills you have learned stay in your save.
 - **Hardcore mode:** fast travel is not possible. We tried, the game does not send the fast travel points to the map.
 - **Several cheats with one key:** in [Cheat Engine Extended](https://github.com/Empition/cheat-engine-extended) 0.0.3 or newer, hold Ctrl and click them, right-click, "Set the same hotkey for all...".
@@ -78,7 +80,7 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 - **Item amount** asks for a part of the item's name in the game's files, for example `lockpick` or `dried_marigold`. You need at least one of it.
 - **Lent** (finish the game without eating meat or killing animals): the game wants both counters at 0 at the end of the story. The two entries keep the counters as they are, they do **not** set them back to 0. So tick them **before** the first meat and the first kill, and after every game start. Your counters: Player > Statistics, *Meat eaten* (General) and *Animals killed* (Combat). That the achievement really comes at the end is not tested yet.
 - Multipliers go in fixed steps. The nearest step is used.
-- Not tested yet: reload time of light and medium crossbows, picking a lock, pickpocketing and smithing by hand, far quests on the compass, the number pad key, a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
+- Not tested yet: reload time of light and medium crossbows, far quests on the compass, the number pad key, a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
 
 ## Remove it
 
