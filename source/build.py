@@ -57,6 +57,24 @@ lua.append('}')
 good=[l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'good_effects.txt'))]
 lua.append('GMH_GOOD = {'); lua+=[f'  {{"{g}", {sec}, "{k}"'+(', 1' if w=='w' else '')+'},' for g,sec,k,w,*_ in good]; lua.append('}')
 lua.append('GMH_NIGHT = { '+', '.join(f'"{x[0]}"' for x in good if x[-1]=='night')+' }')
+# items that the game marks with the tag "poached" (item.xml, game version 1.5.6)
+POACHED="""14503d71-7b97-42a2-af4e-90dbc62b5fe7 deerRump
+1df1ee61-0b44-4efd-bfa4-37efbcd4be42 roeDeerMeat
+45f9883e-73b1-429f-a127-34fbfd7084aa roeDeerLoin
+490b5820-b717-4750-bca4-ae5e26eb7368 boarRump
+537ef442-be44-4e97-85a4-cc02344d8a5e deerHeart
+78dca400-f504-42ff-a02b-700018f39993 boarTenderloin
+84fb8a3d-fa6d-4b01-a354-f0ac110a3536 boarKidney
+95328452-30e4-46b9-a90b-195c67708e52 deerFlank
+a0a6a756-e204-4943-b215-543471b5cc39 deerMeat
+a1dda25f-3a35-4376-b198-4e5173c742a8 special_deerSkin
+a4f0f4c8-dc3f-4cb2-be89-f0f56fbb09fa special_teethBoar
+ba4b74ad-f8f1-427e-905b-1bc8c27163e7 boarMeat
+c6d9387a-30de-469a-a785-3220bf0426ba roeKidney
+d1d1b932-4b23-4622-bd7e-b77ad40e29cd skin_roe
+e0a9faa2-46d4-4b4e-a619-9a56c1c29007 skin_boar
+e8676cb3-98a9-4a71-949e-cb463e6f7732 animal_antlers"""
+lua.append("GMH_POACHED = {"); lua+=[f'  ["{l.split()[0]}"] = true, -- {l.split()[1]}' for l in POACHED.splitlines()]; lua.append("}")
 def table(tag,rows): return f'<?xml version="1.0" encoding="us-ascii"?>\n<database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="barbora" xsi:noNamespaceSchemaLocation="../database.xsd">\n\t<{tag} version="1">\n'+'\n'.join(rows)+f'\n\t</{tag}>\n</database>\n'
 xml='<?xml version="1.0" encoding="us-ascii"?>\n<database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="barbora" xsi:noNamespaceSchemaLocation="../database.xsd">\n\t<buffs version="1">\n'+'\n'.join(rows)+'\n\t</buffs>\n</database>\n'
 src=open(os.path.join(os.path.dirname(__file__),'game_mod_helper.lua')).read()

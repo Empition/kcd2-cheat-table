@@ -70,7 +70,7 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 - **Good effects last forever:** an effect you have is renewed before it runs out. Side effects stay too. Nighthawk blinds you by day: press **number pad 0** to remove it once.
 - **Crossbow:** hold the right mouse button to reload, as usual. Only crossbows get faster, not bows and hand guns. The **reticle** appears the next time you draw the weapon. With empty hands the dot in the middle of the screen is hidden while the entry is on.
 - **Smithing:** do **not** use "faster" or "skip" during the smithing tutorial, the quest could get stuck.
-- **Stolen items:** they go to your horse, or to somebody near you, and back in the same moment. Quest items stay as they are.
+- **Stolen items:** they go to your horse, or to somebody near you, and back in the same moment. Quest items stay as they are. Meat and hides from **poaching** (red hand) become yours too, with the same number and freshness.
 - **Skills that exclude each other:** this entry adds one more small file to our mod folder. It counts after a restart of the game. Skills you have learned stay in your save.
 - **Hardcore mode:** fast travel is not possible. We tried, the game does not send the fast travel points to the map.
 - **Several cheats with one key:** in [Cheat Engine Extended](https://github.com/Empition/cheat-engine-extended) 0.0.3 or newer, hold Ctrl and click them, right-click, "Set the same hotkey for all...".

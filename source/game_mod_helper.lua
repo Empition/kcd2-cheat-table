@@ -199,28 +199,53 @@ end
 
 -- Stolen items become yours. The game has no function for it, but moving things can give them to the owner of the new bag: they go to
 -- your horse (or to somebody near you) and back in the same moment. 400 items per second are looked at; quest items stay as they are.
+-- Hunted without permission = no owner at all, and moving does not change that. So exactly that piece is exchanged for the same one that is
+-- yours: same number, same condition. Some quest items have no owner either, so only the kinds that the game calls "poached" count.
+local function carrier(p, class)
+  local via = horse()
+  if via and via.inventory then return via end
+  via = nil
+  near(40, function(e) if not via and e.inventory and e.inventory:GetCountOfClass(class) == 0 then via = e end end)
+  return via
+end
+function G.take(p, class)
+  local via = carrier(p, class)
+  if not via then return end
+  local mine, theirs = p.inventory, via.inventory
+  local moved = mine:MoveItemOfClass(theirs:GetId(), class, mine:GetCountOfClass(class), true) or 0
+  if moved > 0 then theirs:MoveItemOfClass(mine:GetId(), class, moved, true) end
+  G.tries[class] = moved > 0 and (G.tries[class] or 0) + 1 or 9
+end
+function G.exchange(p, id, it)
+  local had = p.inventory:GetCountOfClass(it.class)
+  ItemManager.RemoveItem(id)
+  local gone = had - p.inventory:GetCountOfClass(it.class)
+  if gone > 0 then p.inventory:CreateItem(it.class, it.health or 1, gone) end
+end
 function G.own(p)
   if not G.bag or G.place > #G.bag then
-    G.bag, G.place = {}, 1
+    for class in pairs(G.tries) do if not G.seen[class] then G.tries[class] = nil end end      -- a kind that was all right counts anew
+    G.bag, G.place, G.seen = {}, 1, {}
     for _, id in pairs(p.inventory:GetInventoryTable() or {}) do G.bag[#G.bag + 1] = id end
   end
-  local me, mine, last = tostring(p.soul:GetId()), p.inventory, math.min(#G.bag, G.place + 399)
+  local me, last, take = tostring(p.soul:GetId()), math.min(#G.bag, G.place + 399), {}
   for i = G.place, last do
     local owner = tostring(ItemManager.GetItemOwner(G.bag[i]))
-    if owner ~= me and string.find(owner, "[1-9A-Fa-f]%x*$") and not string.find(owner, " 0+$") then
+    if owner ~= me then
       local it = ItemManager.GetItem(G.bag[i])
-      local via = horse()
-      if not via then near(40, function(e) if e.inventory then via = via or e end end) end
-      if it and it.class ~= MONEY and not G.stays[it.class] and via and via.inventory then
-        local count, theirs = mine:GetCountOfClass(it.class), via.inventory:GetCountOfClass(it.class)
-        local moved = theirs == 0 and mine:MoveItemOfClass(via.inventory:GetId(), it.class, count, true) or 0
-        if moved > 0 then via.inventory:MoveItemOfClass(mine:GetId(), it.class, moved, true) elseif theirs == 0 then G.stays[it.class] = true end
-      end
+      local nobody = not string.find(owner, "[1-9A-Fa-f]%x*$") or string.find(owner, " 0+$")
+      if it and nobody then
+        if GMH_POACHED[string.lower(tostring(it.class))] then G.exchange(p, G.bag[i], it) end
+      elseif it and it.class ~= MONEY then take[it.class] = true end
     end
+  end
+  for class in pairs(take) do
+    G.seen[class] = true
+    if (G.tries[class] or 0) < 3 then G.take(p, class) end    -- something that never changes (quest items) is left alone
   end
   G.place = last + 1
 end
-G.stays = {}
+G.tries, G.seen = {}, {}
 
 function G.apply()
   local p = hero()
@@ -334,7 +359,7 @@ function G.loop(gen)
   if hero() then System.ExecuteCommand(FILE) end
 end
 function G.start()
-  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.stroke = nil; G.showdot(); G.dotgen = nil; G.hascompass = nil
+  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.stroke = nil; G.bag = nil; G.tries = {}; G.seen = {}; G.showdot(); G.dotgen = nil; G.hascompass = nil
   G.haspoints = false   -- so the first round also removes a perk of ours that came with a save
   say("ready " .. G.version)
   G.loop(G.gen)

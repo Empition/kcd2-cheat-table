@@ -23,7 +23,7 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 
 **Good effects:** the game does not tell a script which effects are active, but removing one returns how many there were. The mod goes through a fixed list of 188 good effects ([`source/good_effects.txt`](../source/good_effects.txt), made by `good_effects.py`), a few per second, and gives an active one back from the beginning. Injuries, poison and drunkenness are not in the list.
 
-**Stolen items:** the game has no function for it, but moving things can give them to the owner of the new bag. So they go to your horse (or to somebody near you) and back.
+**Stolen items:** the game has no function for it, but moving things can give them to the owner of the new bag. So they go to your horse (or to somebody near you) and back. Poached goods have no owner at all and keep it that way when moved. So exactly that piece is removed and created again with the same number and condition. This counts only for the 16 kinds that the game tags as "poached", because some quest items have no owner either.
 
 **Skills that exclude each other:** one extra file, `Data/game_mod_helper_skills.pak`, with an empty version of the game's table `perk2perk_exclusivity`. It is written only when you choose the entry and deleted when you choose "Forbid them again".
 
