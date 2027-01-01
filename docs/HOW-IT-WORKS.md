@@ -15,6 +15,8 @@ Most cheats are ordinary buffs, like the ones potions use. A game update breaks 
 
 **Lockpicking, pickpocketing and smithing** use hidden perks too. They override rule values such as `LockPickingToleranceBaseCoef` or `BlacksmithingMaxCompletionGainFactor` and are removed when you switch the entry off and at every load.
 
+**Faster smithing** first reads what one stroke gives in your game (0.02, or more with another smithing mod) and multiplies that.
+
 **Crossbow:** a buff that raises the game's own reload speed (`rls`, also used by a perk of the game) 5, 7 or 10 times for light, medium and heavy crossbows. It is only active while a crossbow is in the hand.
 
 **Good effects:** the game does not tell a script which effects are active, but removing one returns how many there were. The mod goes through a fixed list of 188 good effects ([`source/good_effects.txt`](../source/good_effects.txt), made by `good_effects.py`), a few per second, and gives an active one back from the beginning. Injuries, poison and drunkenness are not in the list.

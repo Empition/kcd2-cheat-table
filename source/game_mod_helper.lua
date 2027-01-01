@@ -115,6 +115,19 @@ function G.crossbow(p)
   end
 end
 
+-- Faster smithing multiplies what one stroke gives in your game, also when another mod has already changed it. Returns the step to use
+function G.faster(times)
+  if not G.stroke then
+    G.hidden("smith_skip", false)
+    for i = 1, #GMH_SMITH do G.hidden("smith_fast_" .. i, false) end
+    G.stroke = tonumber(RPG.BlacksmithingMaxCompletionGainFactor)
+  end
+  local want = G.stroke * math.max(1, math.min(10, times))
+  if want <= G.stroke then return nil end
+  for i, v in ipairs(GMH_SMITH) do if v >= want - 0.0001 then return i end end
+  return #GMH_SMITH
+end
+
 -- nourishment and energy: never down, but free to go up
 function G.fixed(p, w)
   for key, name in pairs({ fix_food = "hunger", fix_energy = "exhaust" }) do
@@ -220,8 +233,9 @@ function G.apply()
   try("lock perk", G.hidden, "lock", w.easy_lock)
   try("pick perk", G.hidden, "pick", w.easy_pick)
   try("smithing", G.hidden, "smith_perfect", w.smith_perfect or w.smith_skip)
-  local fast = w.smith_fast and not w.smith_skip and math.max(2, math.min(10, math.floor(w.smith_fast + 0.5)))
-  for v = 2, 10 do try("smithing", G.hidden, "smith_fast_" .. v, v == fast) end
+  local fast = w.smith_fast and not w.smith_skip and try("smithing", G.faster, w.smith_fast)
+  if not fast then G.stroke = nil end
+  for i = 1, #GMH_SMITH do try("smithing", G.hidden, "smith_fast_" .. i, i == fast) end
   try("smithing", G.hidden, "smith_skip", w.smith_skip)
   try("fixed values", G.fixed, p, w)
   try("good effects", G.good, p, w.good)
@@ -302,7 +316,7 @@ function G.loop(gen)
   if hero() then System.ExecuteCommand(FILE) end
 end
 function G.start()
-  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.hascompass = nil
+  G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.stroke = nil; G.hascompass = nil
   G.haspoints = false   -- so the first round also removes a perk of ours that came with a save
   say("ready " .. G.version)
   G.loop(G.gen)
