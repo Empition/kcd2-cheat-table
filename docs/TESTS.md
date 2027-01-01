@@ -51,6 +51,7 @@ In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat 
 - All switches one after the other, on and off, by script: 37 buffs were really there while on and gone when off; 12 rule values and settings changed and came back; money, item amount, energy, nourishment, stamina, health and the Nighthawk removal gave the expected values
 - Faster smithing x5 together with the mod "Easy Smithing" (0.2 per stroke): 1.0, so finished with one stroke
 - Heavy crossbow: normally about 10 seconds to reload, with the entry it was loaded after holding the button for 2 seconds
+- Reticle with empty hands: no dot while the entry is on, people and doors still show their text; crossbow drawn: dot there; put away: gone again. Not seen in the game: sword, fists in a fight
 - Reticle with the crossbow: no dot with the entry off, a dot while aiming after the weapon was drawn again with the entry on
 - Only the game's rule values read, on and off: lockpicking, pickpocketing, perfect, faster and skipped smithing
 - Not possible: fast travel in hardcore mode (four ways tried), so there is no entry for it
