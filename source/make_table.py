@@ -6,7 +6,7 @@ import subprocess,sys,os,re,xml.sax.saxutils as x
 H=os.path.dirname(os.path.abspath(__file__)); O=sys.argv[1]; test=''
 if '--test' in sys.argv: i=sys.argv.index('--test'); test=sys.argv[i+1]; del sys.argv[i:i+2]
 subprocess.check_call([sys.executable,H+'/build.py',O+'/game_mod_helper']+sys.argv[2:])
-man=open(O+'/game_mod_helper/mod.manifest').read(); pak=open(O+'/game_mod_helper/Data/game_mod_helper.pak','rb').read().hex()
+man=open(O+'/game_mod_helper/mod.manifest').read(); pak=open(O+'/game_mod_helper/Data/game_mod_helper.pak','rb').read().hex(); skills=open(O+'/game_mod_helper/skills.pak','rb').read().hex(); os.remove(O+'/game_mod_helper/skills.pak')
 b='bool'
 G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),('inf_stamina','Infinite stamina'),('inf_energy','Infinite energy'),('fix_energy','Fix energy (does not go down, can go up)'),
  ('inf_food','Infinite nourishment'),('fix_food','Fix nourishment (does not go down, can go up)'),
@@ -17,8 +17,8 @@ G=[('Player',[('god','God mode / ignore hits'),('inf_health','Infinite health'),
 ('Speech',[('speech','Win speech checks')]),
 ('Smithing',[('smith_perfect','Perfect smithing'),('smith_fast','Faster smithing (NOT during the smithing tutorial)',3,'1 to 10'),('smith_skip','Skip smithing (NOT during the smithing tutorial)')]),
 ('Bow and crossbow',[('reticle','Reticle always on')]),
-('Hardcore mode like normal mode',[('hc_map','Show your own position on the map'),('hc_travel','Fast travel'),('hc_compass','Compass with names, far towns and quests')]),
-('Skills',[('all_skills','Use skills that exclude each other together')]),
+('Hardcore mode like normal mode',[('hc_map','Show your own position on the map'),('hc_compass','Compass with directions and far quests')]),
+('Skills',[('skills+','Allow skills that exclude each other (then restart the game)'),('skills-','Forbid them again (then restart the game)')]),
 ('Stats',[('inf_stat_xp','Infinite stat XP (at the next XP you gain)'),('stat_xp_x','Stat XP multiplier',2,'1.5 to 100'),('inf_skill_xp','Infinite skill and combat XP (at the next XP you gain)'),('skill_xp_x','Skill and combat XP multiplier',2,'1.5 to 100'),
  ('points','Skill points, total per skill (normal is 5 to 13)',20,'15, 20, 25, 30, 40, 50'),
  ('max_rep','Max reputation (at the next gain)'),('rep_x','Reputation multiplier',2,'1.5 to 100'),('no_noise','Zero noise'),('no_consp','Zero conspicuousness'),('no_vis','Zero visibility')]),
@@ -34,7 +34,7 @@ script=r'''
 -- Only the two "Lent" entries change something in the game's memory: one counter each.
 gmh = {on = {}, jobs = {}, n = 0, first = "Choose KingdomCome.exe first (computer icon, top left)."}
 local VERSION = "0.2.0"
-local MANIFEST, PAK
+local MANIFEST, PAK, SKILLS
 function gmh.folder()
   if gmh.asking then return nil end
   local pid = getOpenedProcessID()
@@ -192,6 +192,17 @@ function gmh.question(text, yes)
     messageDialog("Game Mod Helper", yes(), mtInformation, mbOK)
   end
 end
+local function bytes(hex) return (hex:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end)) end
+-- a small extra file of our mod without the game's list of skills that exclude each other. The game reads it only at its start
+function gmh.skills(allow, rec)
+  local path = gmh.folder()
+  if not path then return gmh.stop() end
+  local file = path .. "Data/game_mod_helper_skills.pak"
+  if allow then put(file, bytes(SKILLS)) else os.remove(file) end
+  gmh.untick(rec)
+  local text = allow and "Done. Restart the game, then you can learn both skills of every pair." or "Done. After a restart the game's normal rule counts again. Skills that you already have stay."
+  if gmh.plain() then gmh.window(text, nil, nil) else messageDialog("Game Mod Helper", text, mtInformation, mbOK) end
+end
 function gmh.set(name, value) gmh.folder(); gmh.on[name] = value; gmh.write() end
 function gmh.off(name) if gmh.folder() then gmh.on[name] = nil; gmh.write() end end
 function gmh.once(name, value, rec, text)
@@ -213,7 +224,8 @@ function gmh.item(rec)
 end
 @HOLD@@SMART@MANIFEST = [==[@M@]==]
 PAK = "@P@"
-'''.replace('@HOLD@',open(H+'/hold.lua').read()).replace('@SMART@',open(H+'/smart.lua').read() if test else '').replace('@M@',man).replace('@P@',pak)
+SKILLS = "@S@"
+'''.replace('@HOLD@',open(H+'/hold.lua').read()).replace('@SMART@',open(H+'/smart.lua').read() if test else '').replace('@M@',man).replace('@P@',pak).replace('@S@',skills)
 n=0
 KEYS={'nighthawk!':96}                                  # number pad 0
 def entry(t,on,off,key=None):
@@ -225,7 +237,8 @@ for g,L in G:
     inner=''
     for e in L:
         k,t=e[0],e[1].replace('"',"'"); cnt+=1
-        if k=='item!': inner+=entry(t,"gmh.item(gmh.line(memrec, '%s'))"%t,'')
+        if k[:-1]=='skills': inner+=entry(t,"gmh.skills(%s, gmh.line(memrec, '%s'))"%('true' if k[-1]=='+' else 'false',t),'')
+        elif k=='item!': inner+=entry(t,"gmh.item(gmh.line(memrec, '%s'))"%t,'')
         elif k.endswith('='): inner+=entry(t,f"gmh.hold('{k[:-1]}', gmh.line(memrec, '{t}'))",f"gmh.letgo('{k[:-1]}')")
         elif k.endswith('!'): inner+=entry(t,("gmh.once('%s', 1, gmh.line(memrec, '%s'))"%(k[:-1],t) if e[2] is None else "gmh.askonce('%s', '%s', %s, gmh.line(memrec, '%s'))"%(k[:-1],t,e[2],t)),'',KEYS.get(k))
         elif len(e)==2: inner+=entry(t,f"gmh.set('{k}', 1)",f"gmh.off('{k}')")

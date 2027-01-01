@@ -42,24 +42,14 @@ def perk(n):
 # hidden perks that change rule values while an entry is on
 RULES={'lock':{'LockPickingToleranceBaseCoef':5,'ControllerLockPickingToleranceBaseCoef':5,'LockPickingAppropriateTolerance':0.5,'ControllerLockPickingAppropriateTolerance':0.5,
  'LockPickingCursorShakeRangeMax':0,'LockPickingCursorShakeRangeMin':0},
- 'pick':{'PickpocketingMisstargetingTolerance':100000,'PickpocketingItemUncoverTimePerWeight':0.0001}}
+ 'pick':{'PickpocketingMisstargetingTolerance':100000,'PickpocketingItemUncoverTimePerWeight':0.0001},
+ 'smith_perfect':{'BlacksmithingMaxQualityLossFactor':0,'BlacksmithingOverheatQualityLossCoef':0},
+ 'smith_skip':{'BlacksmithingMaxCompletionGainFactor':1}}
+for v in range(2,11): RULES[f'smith_fast_{v}']={'BlacksmithingMaxCompletionGainFactor':round(0.02*v,2)}   # normal: 0.02
 lua.append('GMH_RULES = {')
 for n,d in RULES.items():
     g=perk('rules_'+n); lua.append(f'  {n} = {{ "{g}" }},')
     po+=[f'\t\t<perk_rpg_param_override perk_id="{g}" rpg_param_key="{k}" rpg_param_value="{v}" />' for k,v in d.items()]
-lua.append('}')
-# skills that exclude each other in the game (table perk2perk_exclusivity), and a hidden mark for each side
-PAIRS='''5ebc0272-8ffe-4fc9-b6e7-34ea88d07d26 2b9f3c56-d5f4-49b0-a259-8a89a67c8f0d
-69d3ea69-8c0e-47fe-a2cb-d5ad856bf6a8 5488b9c9-f2dc-4475-81d9-6d7ef3c81773
-95eedb8a-64ba-4269-b5ce-a7e420a6febb 361a6a2c-ccd2-460c-be8d-a8bb9111fe2a
-9f7534a0-dd8d-49fc-8471-be4673b893a0 5315b6ae-74cd-4a37-b147-08df52e3c643
-ca293053-bcd4-49cc-9432-68d651b2b114 f9de0477-2f59-4eec-b522-fa943f542277
-dc580c15-f72c-431a-93cd-f1026cc8c21d 5ede4471-40c6-4af5-a4e8-71898bf64923
-e0e64fa4-2655-4375-a4a2-3cd07faa8644 1d2e4036-e1a0-4679-b472-f5b59e886a8e
-ed3244fe-e663-4a34-ab1f-15d13b825ec5 92f35342-63d7-4d11-80ea-6ab7f5a3c3bc'''
-lua.append('GMH_PAIRS = {')
-for i,l in enumerate(PAIRS.split('\n'),1):
-    a,b=l.split(); lua.append(f'  {{ "{a}", "{b}", "{perk(f"mark_{i}a")}", "{perk(f"mark_{i}b")}" }},')
 lua.append('}')
 good=[l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'good_effects.txt'))]
 lua.append('GMH_GOOD = {'); lua+=[f'  {{"{g}", {sec}, "{k}"'+(', 1' if w=='w' else '')+'},' for g,sec,k,w,*_ in good]; lua.append('}')
@@ -87,4 +77,8 @@ with zipfile.ZipFile(out+'/Data/game_mod_helper.pak','w',zipfile.ZIP_DEFLATED) a
     def w(n,t):
         i=zipfile.ZipInfo(n,(2027,1,1,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; z.writestr(i,t)
     w('Scripts/Mods/game_mod_helper.lua','\n'.join(lua)+'\n'+src); w('Libs/Tables/rpg/buff__game_mod_helper.xml',xml); w('Libs/Tables/rpg/perk__game_mod_helper.xml',table('perks',pr)); w('Libs/Tables/rpg/perk_rpg_param_override__game_mod_helper.xml',table('perk_rpg_param_overrides',po))
+# separate small file, only installed when the player asks for it: no skill excludes another one
+with zipfile.ZipFile(out+'/skills.pak','w',zipfile.ZIP_DEFLATED) as z:
+    for n,t in (('Libs/Tables/rpg/perk2perk_exclusivity.tbl',''),('Libs/Tables/rpg/perk2perk_exclusivity.xml',table('perk2perk_exclusivitys',['\t\t<perk2perk_exclusivity first_perk_id="" second_perk_id="" />']))):
+        z.writestr(zipfile.ZipInfo(n,(2027,1,1,0,0,0)),t)
 print(len(rows),'buffs')

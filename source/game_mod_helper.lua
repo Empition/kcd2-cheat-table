@@ -59,13 +59,8 @@ local STEP = { "stat_xp_x", "skill_xp_x", "rep_x", "dmg_x", "speed_x", "enemy_dm
 
 -- Settings of the game. want() collects what the entries need, settle() sets it and puts everything else back
 local old, need = {}, {}
-local SETTINGS = {
-  reticle = { wh_pl_ShowFireCursor = 1 },
-  easy_lock = { wh_pl_LockPickingLayoutDifficulty = 0, wh_pl_LockPickingShakeOverride = 0 },
-  smith_perfect = { wh_pl_BlacksmithQualityLossMultiplier = 0, wh_pl_BlacksmithWorkpieceCannotBreak = 1 },
-  smith_skip = { wh_pl_BlacksmithQualityLossMultiplier = 0, wh_pl_BlacksmithWorkpieceCannotBreak = 1, wh_pl_BlacksmithDisableHeatLoss = 1,
-    wh_pl_BlacksmithCompletionGainMultiplier = 1000 },
-  hc_travel = { wh_pl_FastTravelEnabled = 1 } }
+-- Most settings of the game are closed to scripts (it ignores the change), these are not
+local SETTINGS = { reticle = { wh_pl_ShowFireCursor = 1 } }
 local function settle()
   for name, value in pairs(need) do
     if old[name] == nil then old[name] = System.GetCVar(name) end
@@ -118,24 +113,25 @@ function G.fixed(p, w)
   end
 end
 
--- Good effects last forever. An effect that ran out is given again; one that was taken away earlier (a cleansing potion, a stronger
+-- Good effects last forever: every active one starts again from the beginning, long before it runs out. The game does not tell a script
+-- which effects are active, but removing one returns how many there were. A few are looked at per second, each about every 18 seconds.
+-- One that ran out in between, because you slept or waited, comes back. One that was taken away earlier (a cleansing potion, a stronger
 -- potion of the same kind) stays away. GMH_GOOD = { {guid, seconds, kind, 1 = counts in game time}, ... }
+function G.renew(p, i, world, real)
+  local e, last = GMH_GOOD[i], G.mem[i]
+  local passed = last and math.max(world - last[1], real - last[2]) / e[2] or 1
+  if passed < 0.4 then return end                    -- given not long ago: leave it alone, its picture would blink
+  local n = p.soul:RemoveAllBuffsByGuid(e[1])
+  if n == 0 and last and passed >= 0.9 then n = 1 end
+  for _ = 1, n do p.soul:AddBuff(e[1]) end
+  G.mem[i] = n > 0 and { world, real } or nil
+end
 function G.good(p, on)
   if not on then G.mem = {}; return end
-  local real, world, present, kinds = System.GetCurrTime(), Calendar.GetWorldTime(), {}, {}
+  local world, real, turns = Calendar.GetWorldTime(), System.GetCurrTime(), 18
   for i, e in ipairs(GMH_GOOD) do
-    if p.soul:HasBuffDebug(e[1]) then present[i] = true; kinds[e[3]] = i end
-  end
-  for kind, i in pairs(kinds) do
-    local m = G.mem[kind]
-    if not m or not present[m.i] then G.mem[kind] = { i = i, real = real, world = world } end
-  end
-  for kind, m in pairs(G.mem) do
-    if not kinds[kind] then
-      local e = GMH_GOOD[m.i]
-      local passed = e[4] and world - m.world or math.max(real - m.real, (world - m.world) / 15)
-      if passed >= e[2] * 0.9 then p.soul:AddBuff(e[1]); m.real, m.world = real, world else G.mem[kind] = nil end
-    end
+    local every = e[2] < 60 and 3 or turns           -- short ones more often
+    if (G.tick + i) % every == 0 then G.renew(p, i, world, real) end
   end
 end
 
@@ -145,23 +141,10 @@ function G.clean(p)
   p.actor:WashItems(1)
 end
 
--- Skills that exclude each other: whoever has one of a pair gets the other too. Ours are marked with a hidden perk, which is stored in
--- the save, so that they can be taken away again later. GMH_PAIRS = { {first, second, mark for first, mark for second}, ... }
-function G.skills(p, on)
-  local s = p.soul
-  for _, q in ipairs(GMH_PAIRS) do
-    for k = 1, 2 do
-      local mine, other, mark = q[k], q[3 - k], q[k + 2]
-      if on and s:HasPerk(other, false) and not s:HasPerk(mine, false) then s:AddPerk(mine); s:AddPerk(mark)
-      elseif not on and s:HasPerk(mark, false) then s:RemovePerk(mine); s:RemovePerk(mark) end
-    end
-  end
-end
-
 -- hardcore mode: compass with names and far quests, and your own place on the map
 function G.compass(on)
   if on then UIAction.CallFunction("hud", -1, "SetGameMode", 0)
-  elseif G.hascompass then UIAction.CallFunction("hud", -1, "SetGameMode", Game.GetGameMode()) end
+  elseif G.hascompass then UIAction.CallFunction("hud", -1, "SetGameMode", System.GetCVar("wh_pl_GameMode")) end
 end
 function G.showme()
   if not G.map or not hero() then return end
@@ -170,7 +153,30 @@ function G.showme()
   UIAction.CallFunction("ApseMap", -1, "CenterMapOnPlayer")
 end
 
-function G.own(p) end
+-- Stolen items become yours. The game has no function for it, but moving things can give them to the owner of the new bag: they go to
+-- your horse (or to somebody near you) and back in the same moment. 400 items per second are looked at; quest items stay as they are.
+function G.own(p)
+  if not G.bag or G.place > #G.bag then
+    G.bag, G.place = {}, 1
+    for _, id in pairs(p.inventory:GetInventoryTable() or {}) do G.bag[#G.bag + 1] = id end
+  end
+  local me, mine, last = tostring(p.soul:GetId()), p.inventory, math.min(#G.bag, G.place + 399)
+  for i = G.place, last do
+    local owner = tostring(ItemManager.GetItemOwner(G.bag[i]))
+    if owner ~= me and string.find(owner, "[1-9A-Fa-f]%x*$") and not string.find(owner, " 0+$") then
+      local it = ItemManager.GetItem(G.bag[i])
+      local via = horse()
+      if not via then near(40, function(e) if e.inventory then via = via or e end end) end
+      if it and it.class ~= MONEY and not G.stays[it.class] and via and via.inventory then
+        local count, theirs = mine:GetCountOfClass(it.class), via.inventory:GetCountOfClass(it.class)
+        local moved = theirs == 0 and mine:MoveItemOfClass(via.inventory:GetId(), it.class, count, true) or 0
+        if moved > 0 then via.inventory:MoveItemOfClass(mine:GetId(), it.class, moved, true) elseif theirs == 0 then G.stays[it.class] = true end
+      end
+    end
+  end
+  G.place = last + 1
+end
+G.stays = {}
 
 function G.apply()
   local p = hero()
@@ -192,17 +198,19 @@ function G.apply()
     end
   else drop("horse_stamina"); drop("horse_sprint") end
   if w.enemy_tired then try("enemies", near, 25, function(e) if e.soul:IsInCombatMode() then state(e, "stamina", 0) end end) end
-  need = { wh_actor_JumpHeight = w.jump, t_Scale = w.game_speed, wh_pl_BlacksmithCompletionGainMultiplier = w.smith_fast }
+  need = { wh_actor_JumpHeight = w.jump, t_Scale = w.game_speed }
   for key, list in pairs(SETTINGS) do if w[key] then for name, value in pairs(list) do need[name] = value end end end
-  if w.hc_compass then need.wh_ui_CompassFarThresholdHC = System.GetCVar("wh_ui_CompassFarThreshold") end
   try("settings", settle)
   try("lock perk", G.hidden, "lock", w.easy_lock)
   try("pick perk", G.hidden, "pick", w.easy_pick)
+  try("smithing", G.hidden, "smith_perfect", w.smith_perfect or w.smith_skip)
+  local fast = w.smith_fast and not w.smith_skip and math.max(2, math.min(10, math.floor(w.smith_fast + 0.5)))
+  for v = 2, 10 do try("smithing", G.hidden, "smith_fast_" .. v, v == fast) end
+  try("smithing", G.hidden, "smith_skip", w.smith_skip)
   try("fixed values", G.fixed, p, w)
   try("good effects", G.good, p, w.good)
   if w.no_dirt then try("clean", G.clean, p) end
-  if w.own_stolen then try("stolen", G.own, p) end
-  if w.all_skills ~= G.hasskills then try("skills", G.skills, p, w.all_skills); G.hasskills = w.all_skills end
+  if w.own_stolen then try("stolen", G.own, p) else G.bag = nil end
   if w.hc_compass ~= G.hascompass then try("compass", G.compass, w.hc_compass); G.hascompass = w.hc_compass end
   G.map = w.hc_map
   if w.freeze_time or w.time_speed then
@@ -225,7 +233,7 @@ end
 -- saves the way sleeping does, no Saviour Schnapps needed
 function G.act.nighthawk()
   for _, id in ipairs(GMH_NIGHT) do player.soul:RemoveAllBuffsByGuid(id) end
-  for kind, m in pairs(G.mem) do for _, id in ipairs(GMH_NIGHT) do if GMH_GOOD[m.i][1] == id then G.mem[kind] = nil; break end end end
+  for i in pairs(G.mem) do for _, id in ipairs(GMH_NIGHT) do if GMH_GOOD[i][1] == id then G.mem[i] = nil; break end end end
   return "ok"
 end
 
@@ -279,7 +287,6 @@ function G.loop(gen)
 end
 function G.start()
   G.gen = G.gen + 1; G.active = {}; G.mem = {}; G.floor = {}; G.haveperk = {}; G.hascompass = nil
-  G.hasskills = false      -- the same reason as the points: what is marked in the save is taken away when the entry is off
   G.haspoints = false   -- so the first round also removes a perk of ours that came with a save
   say("ready " .. G.version)
   G.loop(G.gen)
