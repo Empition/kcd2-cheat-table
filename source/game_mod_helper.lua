@@ -194,7 +194,10 @@ function G.showme()
   if not G.map or not hero() then return end
   local at, look = player:GetWorldPos(), player:GetWorldDir()
   UIAction.CallFunction("ApseMap", -1, "SetPlayer", at.x, at.y, math.deg(math.atan2(look.x, look.y)), "")
-  UIAction.CallFunction("ApseMap", -1, "CenterMapOnPlayer")
+  -- the map calls this after every movement, also his own with the mouse: put him in the middle only while it opens
+  local now = System.GetCurrAsyncTime()
+  G.mapopen = G.mapopen or now
+  if now - G.mapopen < 0.5 then UIAction.CallFunction("ApseMap", -1, "CenterMapOnPlayer") end
 end
 
 -- Stolen items become yours. The game has no function for it and keeps the mark of the theft on that very piece, also when it is moved or given
@@ -278,7 +281,7 @@ function G.apply()
   if w.no_dirt then try("clean", G.clean, p) end
   if w.own_stolen then try("stolen", G.own, p) else G.bag = nil end
   if w.hc_compass ~= G.hascompass then try("compass", G.compass, w.hc_compass); G.hascompass = w.hc_compass end
-  G.map = w.hc_map
+  G.map = w.hc_map; G.mapopen = nil   -- scripts stand still while the map is open, so this runs only after it is closed
   if w.freeze_time or w.time_speed then
     if not G.ratio then G.ratio = Calendar.GetWorldTimeRatio() end
     local r = w.freeze_time and 0 or G.ratio * w.time_speed
