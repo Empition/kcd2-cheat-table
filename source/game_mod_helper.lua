@@ -190,14 +190,13 @@ function G.compass(on)
   if on then UIAction.CallFunction("hud", -1, "SetGameMode", 0)
   elseif G.hascompass then UIAction.CallFunction("hud", -1, "SetGameMode", System.GetCVar("wh_pl_GameMode")) end
 end
-function G.showme()
+function G.showme(moving)
   if not G.map or not hero() then return end
   local at, look = player:GetWorldPos(), player:GetWorldDir()
   UIAction.CallFunction("ApseMap", -1, "SetPlayer", at.x, at.y, math.deg(math.atan2(look.x, look.y)), "")
-  -- the map calls this after every movement, also his own with the mouse: put him in the middle only while it opens
-  local now = System.GetCurrAsyncTime()
-  G.mapopen = G.mapopen or now
-  if now - G.mapopen < 0.5 then UIAction.CallFunction("ApseMap", -1, "CenterMapOnPlayer") end
+  -- this runs after every movement of the map, also his own with the mouse: put him in the middle only while it opens
+  if G.mapnew then UIAction.CallFunction("ApseMap", -1, "CenterMapOnPlayer") end
+  if not moving then G.mapnew = false end
 end
 
 -- Stolen items become yours. The game has no function for it and keeps the mark of the theft on that very piece, also when it is moved or given
@@ -281,7 +280,7 @@ function G.apply()
   if w.no_dirt then try("clean", G.clean, p) end
   if w.own_stolen then try("stolen", G.own, p) else G.bag = nil end
   if w.hc_compass ~= G.hascompass then try("compass", G.compass, w.hc_compass); G.hascompass = w.hc_compass end
-  G.map = w.hc_map; G.mapopen = nil   -- scripts stand still while the map is open, so this runs only after it is closed
+  G.map = w.hc_map
   if w.freeze_time or w.time_speed then
     if not G.ratio then G.ratio = Calendar.GetWorldTimeRatio() end
     local r = w.freeze_time and 0 or G.ratio * w.time_speed
@@ -365,7 +364,9 @@ function G:onMenu() G.showdot() end
 try("listener", function() UIAction.RegisterEventSystemListener(GMH, "System", "OnGameplayStarted", "onStart") end)
 try("end listener", function() UIAction.RegisterEventSystemListener(GMH, "System", "OnGameplayEnded", "onMenu") end)
 try("menu listener", function() UIAction.RegisterElementListener(GMH, "Menu", -1, "OnUpdatingChanged", "onMenu") end)
-function G:onMap() try("map", G.showme) end
+function G:onMap(element, id, event, a) try("map", G.showme, a and a[0]) end
+function G:onMapNew() G.mapnew = true end
+for _, e in ipairs({ "OnShow", "OnUnload" }) do try("map opens", function() UIAction.RegisterElementListener(GMH, "ApseMap", -1, e, "onMapNew") end) end
 try("map listener", function() UIAction.RegisterElementListener(GMH, "ApseMap", -1, "OnUpdatingChanged", "onMap") end)
 say("loaded " .. G.version)
 System.ExecuteCommand(FILE)   -- see G.stale

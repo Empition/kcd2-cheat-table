@@ -63,5 +63,6 @@ In the game (1.5.6, Epic, hardcore mode, GE-Proton 11-19, Nobara 44) with Cheat 
 - Not possible: fast travel in hardcore mode (four ways tried), so there is no entry for it
 
 The finished file in the game, 2 Jan 2027: 36 switches ticked by hand in Cheat Engine Extended 0.0.3, all on at the same time, no error; movement speed with its question; map position and compass seen.
+The map, 2 Jan 2027, in the real game with the finished file: in the middle when it opens (also from the inventory), stays where the mouse moves it, also zoomed out. Lockpicking, pickpocketing, stolen items and the compass confirmed by a player in his own game.
 
 Without the game, with a stand-in, in Cheat Engine Extended 0.0.3: 53 entries on and off one by one, what they write, and switching off again; the skills file; installing, updating, and a newer mod that an old table must not replace. Also: four cheats of this table with one shared hotkey go on and off together, also while the Cyberpunk table runs in a second tab.
