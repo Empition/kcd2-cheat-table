@@ -80,7 +80,7 @@ CECORE_LUA_ALLOW_UNSAFE=1 ./CheatEngine-1.3.1-x86_64.AppImage KCD2-GameModHelper
 - **Item amount** asks for a part of the item's name in the game's files, for example `lockpick` or `dried_marigold`. You need at least one of it.
 - **Lent** (finish the game without eating meat or killing animals): the game wants both counters at 0 at the end of the story. The two entries keep the counters as they are, they do **not** set them back to 0. So tick them **before** the first meat and the first kill, and after every game start. Your counters: Player > Statistics, *Meat eaten* (General) and *Animals killed* (Combat). That the achievement really comes at the end is not tested yet.
 - Multipliers go in fixed steps. The nearest step is used.
-- Not tested yet: far quests on the compass, the number pad key, a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
+- Not tested yet: far quests on the compass, a real dice game, horse sprint while riding, food staying fresh over time, XP gain, the damage multiplier and the challenge entries in a fight.
 
 ## Remove it
 
